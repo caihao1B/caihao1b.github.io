@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="470" viewBox="0 0 720 470" role="img" aria-labelledby="title description" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif">
+  <title id="title">农田导航系统的感知、规划、决策和执行反馈</title>
+  <desc id="description">位姿与障碍观测、作业目标与参考路径共同进入行为树。行为树决定运动许可或停车请求，导航与工具分别执行。实际状态反馈回监督器，影响下一次决策。</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#43605b"/></pattern>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="m0 0 8 4-8 4z" fill="#a9c4b1"/></marker>
+    <marker id="return" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="m0 0 8 4-8 4z" fill="#e9ba78"/></marker>
+  </defs>
+  <rect width="720" height="470" rx="16" fill="#123632"/>
+  <rect width="720" height="470" rx="16" fill="url(#grid)" opacity=".64"/>
+  <g fill="#f4f6e9"><text x="36" y="48" font-size="29" font-weight="700">农田自主导航系统</text></g>
+  <path d="M36 65h648" stroke="#47645e"/>
+  <g fill="none" stroke="#a9c4b1" stroke-linejoin="round" stroke-width="2.5" marker-end="url(#arrow)">
+    <path d="M174 158v18h88v23"/><path d="M487 158v18h-88v23"/>
+    <path d="M270 282v35h-96v25"/><path d="M398 282v35h87v25"/>
+  </g>
+  <g fill="#204740" stroke="#588071" stroke-width="1.5">
+    <rect x="36" y="80" width="278" height="78" rx="11"/><rect x="348" y="80" width="278" height="78" rx="11"/>
+    <rect x="36" y="345" width="278" height="85" rx="11"/><rect x="348" y="345" width="278" height="85" rx="11"/>
+  </g>
+  <g fill="#f1f7e9" font-size="25" font-weight="650">
+    <text x="56" y="114">感知与定位</text><text x="368" y="114">路径规划</text>
+    <text x="56" y="382">底盘运动控制</text><text x="368" y="382">工具执行与计量</text>
+  </g>
+  <g fill="#c1dacb" font-size="19">
+    <text x="56" y="143">位姿 · 障碍位置与速度</text><text x="368" y="143">目标点序 · 有向路径</text>
+    <text x="56" y="413">路径跟踪 · 速度门控</text><text x="368" y="413">流量 · 刀盘状态 · 账本</text>
+  </g>
+  <rect x="134" y="202" width="400" height="79" rx="12" fill="#daebc6"/>
+  <g text-anchor="middle" fill="#163b32">
+    <text x="334" y="237" font-size="27" font-weight="750">行为决策与动态避障</text>
+    <text x="334" y="265" font-size="19">跟随 · 停车等待 · 重规划</text>
+  </g>
+  <g fill="none" stroke="#e9ba78" stroke-width="2.5" stroke-dasharray="6 5" stroke-linejoin="round">
+    <path d="M173 430v14h483V240H539" marker-end="url(#return)"/><path d="M487 430v14"/>
+  </g>
+  <text x="594" y="228" text-anchor="middle" font-size="18" fill="#f0cb97">状态反馈</text>
+</svg>

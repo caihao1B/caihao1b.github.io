@@ -29,9 +29,8 @@ Use plain HTML/CSS/JavaScript; there is no npm build step or application backend
 - `ccpp.html`: coverage replay and videos; `assets/replay.js` drives the original recorded trajectory.
 - `farm-carrier.html`: map, selected Agent, decision tree / FSM tabs.
 - `projects.html`: short overview linking all three projects.
-- `ros2.html`: concise ROS 2 page with four tabs; `assets/ros2-concise.js` handles tabs.
-- Keep six-axis interaction, seven research modes, six video chapters and source scene selection.
-- Preserve source attribution and the recorded failure; the arm is a kinematic reconstruction, not a live controller.
+- `ros2.html` presents five engineering modules covering navigation and path planning, vision and fused localization, behavior decisions and dynamic obstacle avoidance, motion control and execution feedback, and system architecture. Patrol, point spraying and mowing illustrate these modules. Preserve links to `ros2.html#system` and the legacy `ros2.html#coverage` anchor.
+- Navigation figures in `assets/field-navigation/` include system schematics and material from [ROS2-Navigation](https://github.com/caihao1B/ROS2-Navigation). Preserve the distinction between estimated motion, task commands and tool feedback. The full mapping result and the reproducible local scan example have different scopes.
 - `assets/portfolio.css`: concise base style; `assets/merged.css`: three-project integration overrides.
 - `assets/portfolio.js`: tab switching only.
 - `assets/farm.js`: recorded mission playback; `assets/farm-graphs.js`: graph rendering.
@@ -55,5 +54,6 @@ Do not run `git reset --hard`, `git clean -fd`, or silently discard changes.
 `commit` and `push` are separate from saving files. Confirm the actual remote and publishing branch before a user-authorized publication.
 Do not upload local login/session files. Never claim the remote site was updated unless a successful push/deployment was verified.
 
-## Current project 03 layout (2026-10-30)
-The user explicitly authorized the Dino showcase update and publication. Project 03 now has two primary tabs (coverage and arm). Keep seven research modes, six original video chapters, and task scene controls in their respective expandable sections. Preserve source/failure attribution. Dino videos are Gazebo pose-log reconstructions from the named audited small-scene run, not a new live navigation or full-field acceptance. Current P13 remains PARTIAL.
+## Historical third-project materials
+
+The October 2026 Dino and arm presentation is documented in `docs/DINO_P13_SHOWCASE_ZH.md`. Its recordings, model assets and earlier reports describe that edition. The current field navigation page uses static figures.

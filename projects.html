@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="全覆盖规划、农田协同调度与 ROS 2 在线执行的分层关系。">
+  <meta name="description" content="全覆盖规划、农田协同调度与 ROS 2 农田自主导航的设计与实现。">
   <title>任务规划与执行架构 | 董泽豪</title>
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/portfolio.css">
@@ -19,8 +19,19 @@
   <div class="nav-links" id="mainNav"><a href="index.html#projects">项目介绍</a><a href="ccpp.html">覆盖规划</a><a href="farm-carrier.html">农田调度</a><a href="ros2.html">ROS 2 导航</a><a href="index.html#contact">联系方式</a></div>
 </div></nav>
 
-<main id="main"><header class="project-hero wrap"><a class="back-link" href="index.html#projects">← 项目介绍</a><div class="eyebrow">SYSTEM VIEW</div><h1>机器人任务规划与执行架构</h1><p class="project-lead">三个项目分别涉及离线覆盖路径规划、多机器人任务调度与 ROS 2 在线执行，通过任务表示、状态管理和执行反馈说明各层职责及接口关系。</p></header>
+<main id="main"><header class="project-hero wrap"><a class="back-link" href="index.html#projects">← 项目介绍</a><div class="eyebrow">SYSTEM VIEW</div><h1>机器人任务规划与执行架构</h1><p class="project-lead">三个项目分别面向离线覆盖路径规划、多机器人任务调度与 ROS 2 农田自主导航。导航项目将环境感知、行为决策和底盘控制集成为一套可在仿真中运行的机器人系统。</p></header>
 <section class="section demo-section"><div class="wrap"><div class="system-cards"><a href="ccpp.html"><span class="eyebrow">01 / PLAN</span><h2>覆盖路径规划</h2><p>任务网格、访问顺序与受约束的参考轨迹。</p><span class="text-link">覆盖路径规划项目 →</span></a><a href="farm-carrier.html" id="transport"><span class="eyebrow">02 / COORDINATE</span><h2>农田协同调度</h2><p>运输、部署、资源补给、断点续作与回收。</p><span class="text-link">协同调度项目 →</span></a></div></div></section>
-<section class="section soft-section" id="ros2"><div class="wrap project-bridge"><div class="short-prose"><div class="eyebrow">03 / EXECUTE</div><h2>Dino 覆盖机器人与机械臂</h2><p>Dino 阿克曼底盘在代表性地块中执行覆盖、等待恢复、换带回访与残余补扫；另一展示入口保留六轴机械臂交互与移动操作记录。</p><p class="quiet-note">各项目对应不同技术层级，完整的多机实时反馈闭环尚需集成验证；论文导航与搬运工程采用的配置分别说明。</p><a class="button" href="ros2.html">ROS 2 项目详情 →</a></div><a href="ros2.html#coverage"><img src="assets/images/dino-p13-poster.jpg" alt="Dino 任务执行的 Gazebo 运行数据回放" width="1280" height="720" loading="lazy"></a></div></section></main>
+<section class="section soft-section" id="ros2">
+  <div class="wrap project-bridge">
+    <div class="short-prose">
+      <div class="eyebrow">AUTONOMOUS NAVIGATION</div>
+      <h2>ROS 2 农田多任务自主导航</h2>
+      <p>RTAB-Map 用同步的双目、激光与里程计观测建图。行驶时用轮速、IMU 和激光估计运动，以地图与 GNSS 监督位置。路径规划把农田边界、作业目标和底盘转向约束转为可执行的路线。</p>
+      <p>遇到移动障碍时，行为树根据通行风险选择限速跟随、停车等待或请求重新规划。控制器驱动差速或阿克曼底盘，工具反馈记录实际完成的作业。</p>
+      <div class="actions"><a class="button" href="ros2.html">查看导航系统技术模块</a><a class="text-link" href="https://github.com/caihao1B/ROS2-Navigation" target="_blank" rel="noopener noreferrer">工程源码</a></div>
+    </div>
+    <a href="ros2.html#system" aria-label="查看系统架构与 ROS 2 接口"><img src="assets/field-navigation/navigation-system.svg" alt="农田导航系统的感知、规划、行为决策、底盘控制与反馈关系" width="720" height="470" loading="lazy"></a>
+  </div>
+</section></main>
 <footer class="footer"><div class="wrap footer-inner"><span>© 2026 董泽豪 · Zehao Dong</span><span>机器人规划 / 协同决策 / 系统集成</span><a href="mailto:545211771@qq.com">545211771@qq.com</a></div></footer>
 </body></html>

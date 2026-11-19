@@ -1,107 +1,176 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="ROS 2 在线覆盖导航研究：分层任务决策、动态干扰恢复与剩余任务管理，附六轴机械臂运动学交互。">
-  <title>ROS 2 覆盖机器人与机械臂 | 董泽豪</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ROS 2 农田多任务自主导航 | 董泽豪</title>
+  <meta name="description" content="从双目与激光建图、路径规划，到行为树动态避障、底盘控制与工具反馈，了解农田移动机器人怎样自主完成作业。">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="ROS 2 农田多任务自主导航 | 董泽豪">
+  <meta property="og:description" content="用系统图、决策分支和观测记录解读农田机器人如何定位、选择路线、应对动态障碍并确认作业。">
+  <meta property="og:url" content="https://caihao1b.github.io/ros2.html">
+  <meta property="og:image" content="https://caihao1b.github.io/assets/field-navigation/slam-map.png">
+  <meta property="og:image:alt" content="农田激光点云、优化轨迹与回环复核位置">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="assets/site.css">
-  <link rel="stylesheet" href="assets/ros2.css">
-  <link rel="stylesheet" href="assets/arm-lab.css">
   <link rel="stylesheet" href="assets/portfolio.css">
-  <link rel="stylesheet" href="assets/merged.css">
+  <link rel="stylesheet" href="assets/field-navigation/project.css">
   <script defer src="assets/site.js"></script>
-  <script defer src="assets/data/robot-scene.js"></script>
-  <script defer src="assets/data/arm-model.js"></script>
-  <script defer src="assets/arm-lab.js"></script>
-  <script defer src="assets/ros2.js"></script>
-  <script defer src="assets/ros2-concise.js"></script>
-  <link rel="stylesheet" href="assets/dino-showcase.css">
-  <script defer src="assets/dino-showcase.js"></script>
 </head>
-<body class="concise-page ros-page ros-concise">
+<body class="concise-page field-page">
 <a class="skip-link" href="#main">跳到正文</a>
 <nav class="navbar" aria-label="主导航"><div class="wrap nav-inner">
   <a class="brand" href="index.html">Zehao Dong <span>· 董泽豪</span></a>
   <button class="menu-btn" aria-label="展开导航" aria-controls="mainNav" aria-expanded="false">☰</button>
   <div class="nav-links" id="mainNav"><a href="index.html#projects">项目介绍</a><a href="ccpp.html">覆盖规划</a><a href="farm-carrier.html">农田调度</a><a href="ros2.html" aria-current="page">ROS 2 导航</a><a href="index.html#contact">联系方式</a></div>
 </div></nav>
+
 <main id="main">
-<header class="project-hero wrap">
-  <a class="back-link" href="index.html#projects">← 项目介绍</a>
-  <div class="eyebrow">03 / ROBOTICS & AUTONOMY</div>
-  <h1>ROS 2 覆盖机器人与机械臂</h1>
-  <p class="project-lead">以 Dino 阿克曼底盘实现覆盖执行、动态障碍等待、任务恢复与残余补扫，并用独立覆盖账本核验实际作业。另设机械臂运动学与移动操作展示，保留不同工程的来源和验证边界。</p>
-  <div class="tags"><span>ROS 2 / Nav2</span><span>分层任务决策</span><span>动态恢复</span></div>
-</header>
-<div class="wrap ros-demo-wrap">
-  <div class="ros-demo-tabs dino-main-tabs" role="tablist" aria-label="ROS 2 项目两类展示">
-    <button id="tab-coverage" role="tab" aria-controls="coverage" aria-selected="true" tabindex="0" data-ros-tab="coverage">Dino 全覆盖项目</button>
-    <button id="tab-arm" role="tab" aria-controls="arm" aria-selected="false" tabindex="-1" data-ros-tab="arm">机械臂与移动操作</button>
-  </div>
-  <noscript><p>启用 JavaScript 可切换展示；也可直接<a href="assets/videos/dino-p13-overview.mp4">打开 Dino 视频</a>或<a href="assets/videos/yzbot-gazebo-recording.mp4">打开机械臂原始录像</a>。</p></noscript>
-<section id="coverage" class="ros-panel" role="tabpanel" aria-labelledby="tab-coverage" tabindex="0">
-  <div class="section-heading"><h2>Dino 覆盖执行与动态避障</h2><p>真实运行记录 · Gazebo 场景重现</p></div>
-  <p class="ros-panel-intro">在代表性小地块中串联作业、障碍等待、换带回访与残余补扫。画面按真实仿真记录重现机器人和障碍的位置，保留停顿与转弯；不代表实机部署或整场覆盖验收。</p>
-  <figure class="dino-player">
-    <video id="dinoVideo" controls playsinline preload="metadata" poster="assets/images/dino-p13-poster.jpg" aria-label="Dino 小场景覆盖任务 Gazebo 运行数据回放">
-      <source src="assets/videos/dino-p13-overview.mp4" type="video/mp4">
-      <a href="assets/videos/dino-p13-overview.mp4">打开覆盖任务视频</a>
-    </video>
-    <figcaption id="dinoVideoCaption">完整小任务 · 加速展示，实际时间标在画面中 · 无音轨</figcaption>
-  </figure>
-  <div class="dino-scenes" aria-label="Dino 视频场景选择">
-    <button class="active" data-dino-clip="overview" aria-pressed="true"><small>01 / MISSION</small><strong>覆盖与任务闭环</strong><span>查看同一任务的执行、回访与补扫</span></button>
-    <button data-dino-clip="obstacles" aria-pressed="false"><small>02 / OBSTACLES</small><strong>横穿与暂时阻塞</strong><span>停车等待，连续清空后恢复</span></button>
-    <button data-dino-clip="repair" aria-pressed="false"><small>03 / REPAIR</small><strong>换带回访与残余补扫</strong><span>D1 调整顺序，D2 处理实际遗漏</span></button>
-  </div>
-  <p class="ros-small-note" id="dinoClipNote" aria-live="polite">选择片段后按播放键观看。视频采用实测轨迹回放；轮轴动画、刀具接触与割草纹理没有重建。</p>
-  <details class="technical-details"><summary>实现范围与运行证据 <span>按需展开</span></summary><div class="details-body">
-    <p>运行系统采用 Ubuntu 24.04、ROS 2 Jazzy、Gazebo Harmonic。Ackermann 底盘使用 MPPI 跟踪；任务级 BT 管理等待与恢复，覆盖账本独立于任务成功状态。外部预测用于安全决策，不能据 MPPI 名称推断其代价函数已接入预测轨迹。</p>
-    <p id="dinoEvidenceSummary">视频来源、实际任务结果和版本记录见随附说明。当前展示只针对代表性小地块；4000 m² 全场的 95% 验收仍冻结。割草装置属于 SIMULATION_TEST / TEST_ONLY，真实 Dino 刀具参数仍为 UNKNOWN。</p>
-    <p>Gazebo 真值用于独立评估和本页离线展示，未用作正式定位输入。界面回放不重新执行控制器，不能作为额外一次导航测试。</p>
-    <p><a href="docs/DINO_P13_SHOWCASE_ZH.md">查看本次验证与视频来源</a> · <a href="assets/data/dino-p13-evidence.json">下载精简证据清单</a> · <a href="https://github.com/caihao1B/dino-coverage-robot" target="_blank" rel="noopener">工程仓库（私有，需授权） ↗</a></p>
-  </div></details>
-  <details class="technical-details"><summary>论文方法与历史设计对照 <span>7 种模式</span></summary><div class="details-body"><div id="research" class="archived-research">
-    <div class="section-heading"><h2>动态干扰下的任务监督与恢复</h2><p>展示各恢复模式的触发条件、执行接口与任务记录。</p></div>
-    <p class="ros-panel-intro">基于滚动路径窗口衔接覆盖计划与 Nav2 执行，通过任务监督组织等待、让行、有序重接和结构修复，并维护剩余区域记录。</p>
-<div class="ros-decision-lab"><div class="ros-tree" role="group" aria-label="论文分层任务监督模式"><div class="ros-tree-root">任务监督 · Selector + BT-style supervisor</div><div class="ros-tree-trunk"></div><div class="ros-tree-level"><button data-mode="none" class="active" aria-pressed="true"><small>NONE</small>正常跟踪</button><button data-mode="wait" aria-pressed="false"><small>A_WAIT</small>短时等待</button><button data-mode="yield" aria-pressed="false"><small>B_YIELD</small>动态让行</button></div><div class="ros-tree-branches"><div><div class="ros-tree-group">C · 有序局部恢复</div><div class="ros-tree-children"><button data-mode="c1" aria-pressed="false"><small>C1_REJOIN</small>同段重接</button><button data-mode="c2" aria-pressed="false"><small>C2_ORDERED_REJOIN</small>下一段有序重接</button></div></div><div><div class="ros-tree-group">D · 区域结构修复</div><div class="ros-tree-children"><button data-mode="d1" aria-pressed="false"><small>D1</small>剩余段序调整</button><button data-mode="d2" aria-pressed="false"><small>D2</small>剩余区域几何替换</button></div></div></div><div class="ros-tree-ledger">所有执行结果 → 进度 / backlog / cleanup / accepted closure</div></div><aside class="ros-mode-panel" aria-live="polite"><span id="modeCode">NONE</span><h4 id="modeTitle">正常覆盖任务跟踪</h4><p id="modeDescription">未触发恢复条件时，保持原分段顺序，通过 Nav2 执行当前路径窗口。</p><dl><dt>执行方式</dt><dd id="modeAction">FollowPath · 动态场景以 MPPI 为主控制器。</dd><dt>任务记录</dt><dd id="modeLedger">更新当前段与进度游标；不修改剩余任务语义。</dd></dl><p class="ros-source-line" id="modeSource">论文第 5 章，第 40–43 页。</p></aside></div><p class="ros-small-note">图为论文逻辑的交互解释，不是实时 BT tick 日志。D1 与 D2 根据准入条件选择，页面的上下关系不表示固定尝试顺序。</p>
+  <header class="field-intro">
+    <div class="wrap">
+      <a class="field-back" href="index.html#projects">返回项目介绍</a>
+      <div class="field-hero">
+        <div class="field-hero-copy">
+          <h1>ROS 2 农田<span>多任务自主导航</span></h1>
+          <p>这套系统在同一张 Gazebo 农田地图中完成建图、路径规划和车辆控制。遇到移动障碍时，行为树依据车距和通行空间选择跟随、等待或重规划。底盘和工具反馈确认车辆是否停稳、作业是否完成。</p>
+          <div class="field-actions"><a class="button" href="#decision">看机器人如何避障</a><a class="field-text-link" href="https://github.com/caihao1B/ROS2-Navigation">查看工程源码</a></div>
+        </div>
+        <figure class="field-hero-map">
+          <a href="assets/field-navigation/navigation-system.svg" aria-label="放大导航系统信号流图"><img src="assets/field-navigation/navigation-system.svg" width="720" height="470" fetchpriority="high" alt="感知与规划共同影响行为决策，底盘与工具的执行反馈返回监督器。"></a>
+        </figure>
+      </div>
+      <nav class="field-contents" aria-label="项目内导航">
+        <a href="#planning">导航与路径规划</a><a href="#perception">视觉感知与融合定位</a><a href="#decision">行为决策与动态避障</a><a href="#control">运动控制与执行反馈</a><a href="#system">系统架构</a>
+      </nav>
+    </div>
+  </header>
 
-    <details class="technical-details"><summary>论文系统架构与原图 <span>按需展开</span></summary><div class="details-body">
-<figure class="ros-paper-figure"><a href="assets/images/thesis-architecture.png" target="_blank" rel="noopener"><img src="assets/images/thesis-architecture.png" width="1639" height="501" loading="lazy" alt="论文图5.1：分段任务与机器人状态进入滚动窗口，感知预测生成决策证据，任务监督组织执行与覆盖记账"></a><figcaption>论文原图 5.1 · 在线执行架构 · 正文第 41 页 / 原 PDF 第 57 页。点击查看大图。</figcaption></figure>
-<details class="ros-details"><summary>查看论文中的重接方式与反应层次原图</summary><div class="ros-figure-pair"><figure><a href="assets/images/thesis-rejoin.png" target="_blank" rel="noopener"><img src="assets/images/thesis-rejoin.png" width="1639" height="582" loading="lazy" alt="论文图5.2：C1回到当前段与C2有序接入下一段的路径示意"></a><figcaption>图 5.2 · 正文第 42 页 / 原 PDF 第 58 页。</figcaption></figure><figure><a href="assets/images/thesis-hierarchy.png" target="_blank" rel="noopener"><img src="assets/images/thesis-hierarchy.png" width="1639" height="820" loading="lazy" alt="论文图5.3：NONE、A等待、B让行、C恢复和D结构修复的层次"></a><figcaption>图 5.3 · 正文第 49 页 / 原 PDF 第 65 页。</figcaption></figure></div></details>
+  <section class="field-section" id="planning" aria-labelledby="planning-title">
+    <div class="wrap module-layout">
+      <div id="coverage" class="module-copy">
+        <h2 id="planning-title">导航与路径规划</h2>
+        <p>同一张农田地图上，要访问的点、要扫过的面和要沿行的路，需要不同的路径表示。离线规划先给出作业意图，执行时再用当前观测判断前方这一段能否通行。</p>
+        <dl class="field-phases">
+          <div><dt>离散目标 · 点喷</dt><dd>按车身占地和安全余量筛选可通行的连边，再用混合整数规划排列点序。在原路线长度上限内，尽量减少累计转角。</dd></div>
+          <div><dt>连续作业面 · 割草</dt><dd>把条带、地头转弯和换向点编入有向路径，分别标明作业段与转场段，让阿克曼车按指定方向进出条带。</dd></div>
+          <div><dt>连接道路 · 巡检</dt><dd>沿参考线派发 Nav2 <code>FollowPath</code>。持续封堵时，以原路线前方的接回点为目标查询替代路径。</dd></div>
+        </dl>
+        <a class="field-text-link" href="https://github.com/caihao1B/ROS2-Navigation/blob/main/src/field_work/field_work/spray_planning.py">查看足迹筛选与点序求解</a>
+      </div>
+      <figure class="field-figure">
+          <a href="assets/field-navigation/field-map.svg" aria-label="放大图示：农田先验地图中的点喷目标、割草多边形与连接路中心线。"><img src="assets/field-navigation/field-map.svg" width="1024" height="525" loading="lazy" alt="农田先验地图中的点喷目标、割草多边形与连接路中心线。"></a>
+          <figcaption>点、面、线对应不同的规划输入。右侧斜纹表示作业区边界内的区域，实际割草面积由刀具反馈计量。</figcaption>
+        </figure>
+    </div>
+  </section>
 
-      <p class="quiet-note">硕士论文：Design and simulation of an online coverage path planning algorithm for a single robot using ROS 2 and Gazebo。实验原图与统计口径见<a href="docs/PROJECT03_SOURCE_INDEX_ZH.md">材料索引</a>；本次未重新运行论文实验。</p>
-    </div></details>
-</div></div></details>
-</section>
-  <section id="arm" class="ros-panel" role="tabpanel" aria-labelledby="tab-arm" tabindex="0" hidden>
-    <div class="section-heading"><h2>六轴机械臂运动学交互</h2><p>支持视角调整、关节参数设置、预设姿态及动作序列回放。</p></div>
-    <div id="armLab"></div>
-    <p class="quiet-note">根据源码重建的运动学演示；播放编排与附着提示用于说明动作，不代表 Gazebo 的实时反馈。</p>
+  <section class="field-section field-band" id="perception" aria-labelledby="perception-title">
+    <div class="wrap">
+      <div class="module-layout">
+        <div id="mapping" class="module-copy">
+          <h2 id="perception-title">视觉感知与融合定位</h2>
+          <p>同一批农田观测有两种用途。建图要保留能够再次辨认的稳定地物，避障要及时看到刚刚进入路线的目标。</p>
+          <dl class="field-phases">
+            <div><dt>双目与激光建图</dt><dd>将左右图像、激光和里程计按时间对齐，用稳定表面构建 RTAB-Map 关键帧。重访时先找回环候选，再用几何配准检验并优化位姿图。</dd></div>
+            <div><dt>行驶中的位置估计</dt><dd>轮速、IMU 与通过质量检查的激光 ICP 增量维持连续里程计。当前点云与冻结地图配准，GNSS 独立监督全局位置偏移。</dd></div>
+            <div><dt>障碍与通行空间</dt><dd>地形处理从当前三维点云提取坡度、台阶与障碍。目标跟踪估计相对运动和前方净距，行为树据此判断能否通行或跟随。</dd></div>
+          </dl>
+          <a class="field-text-link" href="https://github.com/caihao1B/ROS2-Navigation/tree/main/src/field_mapping">查看建图输入与回环实现</a>
+        </div>
+        <figure class="field-figure">
+          <a href="assets/field-navigation/slam-map.png" aria-label="放大图示：由农田仿真中的激光点云和位姿图绘成的地图，叠加行驶轨迹和重访位置。"><img src="assets/field-navigation/slam-map.png" width="1210" height="655" loading="lazy" alt="由农田仿真中的激光点云和位姿图绘成的地图，叠加行驶轨迹和重访位置。"></a>
+          <figcaption>保存的完整建图场次。散点记录场地表面，轨迹和重访位置来自同一幅位姿图。</figcaption>
+        </figure>
+      </div>
+      <details class="field-disclosure"><summary>看一次重访的激光配准前后对照</summary>
+        <div class="field-extra"><p>这组独立扫描展示一个已给定的回环候选。将当前扫描变换到参考扫描坐标后，可观察同一段边界能否重合。</p>
+        <figure class="field-figure">
+          <a href="assets/field-navigation/rtab-registration.svg" aria-label="放大图示：参考扫描和当前扫描在激光配准前后的俯视叠加。"><img src="assets/field-navigation/rtab-registration.svg" width="960" height="576" loading="lazy" alt="参考扫描和当前扫描在激光配准前后的俯视叠加。"></a>
+          <figcaption>两次扫描的几何复核，配合上方完整地图阅读。</figcaption>
+        </figure></div>
+      </details>
+    </div>
+  </section>
 
-<details id="recording" class="technical-details"><summary>机械臂移动操作：完整原始录像与失败记录 <span>保留源证据</span></summary><div class="details-body">
-    <div class="section-heading"><h2>Gazebo 仿真运行记录</h2><p>完整运行录像约 6 分 24 秒，包含任务状态与异常终止记录。</p></div>
-<div class="ros-video-layout"><div class="ros-video-box"><video id="robotVideo" controls playsinline preload="metadata" poster="assets/images/yzbot-recording-poster.jpg" aria-label="移动搬运工程完整 Gazebo 录屏"><source src="assets/videos/yzbot-gazebo-recording.mp4" type="video/mp4"><p>浏览器不支持内嵌视频。<a href="assets/videos/yzbot-gazebo-recording.mp4">下载原始录屏的网页压缩版</a>。</p></video><div class="ros-video-caption">完整时序保留 · 网页压缩版 · 原片无音轨</div></div><div class="ros-chapters" aria-label="录屏章节"><button data-seek="0"><time>00:00</time><span>场景与机器人移动<small>Gazebo 全景</small></span></button><button data-seek="120"><time>02:00</time><span>放置与退出<small>placing / retreating_after_place</small></span></button><button data-seek="180"><time>03:00</time><span>再次抓取与转场<small>red_cube_2 状态日志</small></span></button><button data-seek="240"><time>04:00</time><span>第二件物品放置<small>placing 与后续退离</small></span></button><button data-seek="300"><time>05:00</time><span>蓝色物体任务<small>导航稳定检查</small></span></button><button data-seek="355"><time>05:55</time><span>导航保护停止<small>约 05:59 出现 task_failed</small></span></button></div></div><p id="chapterNote" class="ros-small-note" aria-live="polite">全景中机械臂较小；关节结构和预设动作可在“机械臂交互”标签中的模型中检查。点击章节会跳转并暂停，按播放键观看。</p>
-<details class="ros-details"><summary>工程观察：末段的导航保护停止</summary><div class="ros-observation"><div><h3>导航中止与异常分析</h3><p>约 5:59，终端出现 <code>Navigation watchdog stopped motion: odom_pose_unstable</code> 和 <code>task_failed</code>。这说明该次运行在里程计位姿稳定性检查处终止，需要把导航状态与任务状态一起分析。</p><p>录像末尾关闭进程时还出现 <code>rclpy InvalidHandle</code>。它与前面的导航看门狗中止处于不同阶段，不应混为一个原因。</p><p class="ros-small-note">这段录像可展示运行过程及失败分析；全景画面与状态日志不足以独立验证每个关节动作、物理夹持或整任务成功。</p></div><a href="assets/images/yzbot-watchdog-evidence.jpg" target="_blank" rel="noopener"><img src="assets/images/yzbot-watchdog-evidence.jpg" width="1918" height="926" loading="lazy" alt="约360秒的原录屏：终端中显示导航看门狗因odom_pose_unstable停止任务"></a></div></details>
+  <section class="field-section field-decision" id="decision" aria-labelledby="decision-title">
+    <div class="wrap">
+      <div class="module-layout">
+        <div id="patrol" class="module-copy">
+          <h2 id="decision-title">行为决策与动态避障</h2>
+          <p>BehaviorTree.CPP 持续检查碰撞风险、定位与观测，再结合目标运动和阻塞持续时间选择动作。每次决策同时给出触发原因、备选动作以及实际下发的指令。</p>
+          <dl class="field-phases">
+            <div><dt>何时跟随，何时停车</dt><dd>前方目标同向移动、净距和预计碰撞时间满足门限时，沿路限速跟随。短时封堵则先取消导航，收到导航空闲、底盘停稳和工具停止的回执后进入等待。即时碰撞危险优先触发停车。</dd></div>
+            <div><dt>何时续行，何时绕行接回</dt><dd>障碍移开后可沿原路续行。持续阻塞才触发受限重规划。新路线须逐段用当前观测检查整车足迹，到达接回点后确认位置，再继续原任务。</dd></div>
+            <div><dt>何时交给人工</dt><dd>等待或搜索预算耗尽，仍找不到满足通行条件的路段，就保持停车并报告阻塞原因，保留剩余任务。</dd></div>
+          </dl>
+          <a class="field-text-link" href="https://github.com/caihao1B/ROS2-Navigation/blob/main/src/field_navigation/config/inspection_tree.xml">查看行为树的判断顺序</a>
+        </div>
+        <figure class="field-figure">
+          <a href="assets/field-navigation/obstacle-policy.svg" aria-label="放大图示：遇到动态障碍的六种条件与对应行为，包含跟随、停车等待、重规划、绕行接回和请求人工。"><img src="assets/field-navigation/obstacle-policy.svg" width="780" height="644" loading="lazy" alt="遇到动态障碍的六种条件与对应行为，包含跟随、停车等待、重规划、绕行接回和请求人工。"></a>
+          <figcaption>每一行是一种观测条件下的可选动作。临时停车后的原路续行，与改走替代路径后的接回，有不同的触发条件。</figcaption>
+        </figure>
+      </div>
+      <details class="field-disclosure"><summary>对照决策记录：跟停恢复、绕行接回与持续封堵</summary>
+        <div class="field-extra">
+          <div><p>跟停图将同一场连接路巡检的决策和车辆位置对齐，可以看到“选择等待”与“车辆停稳”发生在不同时刻。</p><p>另外两场独立试验各记录了一种结果。一场完成候选路径准入并接回原路，另一场在搜索用尽后停车请求人工。</p>
+            <div class="field-source-links"><a class="field-text-link" href="https://github.com/caihao1B/ROS2-Navigation/tree/main/examples/follow_stop_resume">复算跟停与恢复</a><a class="field-text-link" href="https://github.com/caihao1B/ROS2_BT-/blob/ca309580e70ce509df319ee1a8fe4839c8d1605c/validation/R12/inspection_nominal/mission_events.jsonl#L119">绕行接回记录</a><a class="field-text-link" href="https://github.com/caihao1B/ROS2_BT-/blob/ca309580e70ce509df319ee1a8fe4839c8d1605c/validation/R12/inspection_blocked/mission_events.jsonl#L9">封堵停车记录</a></div>
+          </div>
+          <figure class="field-figure">
+          <a href="assets/field-navigation/patrol-decisions.svg" aria-label="放大图示：前车移动、停车和重新起步时，巡检车的净距、决策和沿路线的进度。"><img src="assets/field-navigation/patrol-decisions.svg" width="760" height="726" loading="lazy" alt="前车移动、停车和重新起步时，巡检车的净距、决策和沿路线的进度。"></a>
+          <figcaption>同场观测按沿路距离展开，便于对照车距与实际进度。</figcaption>
+        </figure>
+        </div>
+      </details>
+    </div>
+  </section>
 
-</div></details><details id="system" class="technical-details"><summary>机械臂移动操作：场景与任务接口 <span>保留源证据</span></summary><div class="details-body">
-    <div class="section-heading"><h2>移动操作场景与任务流程</h2><p>展示源码场景、对象坐标及导航—抓取—放置任务流程。</p></div>
-<div class="ros-system-grid"><div class="ros-map-card"><div class="ros-map-toolbar"><div role="group" aria-label="场景视图范围"><button class="active" id="mapFull" aria-pressed="true">完整场景</button><button id="mapWork" aria-pressed="false">作业区域</button></div><label for="sceneSelect">查看对象 <select id="sceneSelect"></select></label></div><canvas id="sceneCanvas" width="900" height="650" aria-label="源工程保存状态的二维地图：墙体、箱障碍、方块与放置区；可通过对象选择框查看坐标">源地图包含31段墙、13个箱障碍物、10个红蓝方块和3个放置区。使用下方列表查看对象。</canvas><div class="ros-map-footer"><p id="sceneDetail" aria-live="polite">选择一个对象查看其保存状态坐标。</p><span>坐标系 world · 单位 m · 标记大小已放大</span></div></div>
-<aside class="ros-flow-card"><h3>移动操作任务链</h3><p class="ros-small-note">各阶段关联相应执行接口；地图展示源码保存状态，不包含在线导航轨迹。</p><div class="ros-flow-buttons" role="group" aria-label="移动操作任务阶段"><button class="active" data-flow="parse" aria-pressed="true"><b>1</b><span>任务解析与校验<small>颜色 / 数量 / 目标区</small></span></button><button data-flow="navpick" aria-pressed="false"><b>2</b><span>导航到取物点<small>navigating_to_pick</small></span></button><button data-flow="grasp" aria-pressed="false"><b>3</b><span>执行机械臂抓取<small>grasping</small></span></button><button data-flow="navplace" aria-pressed="false"><b>4</b><span>携带并导航到目标区<small>navigating_to_place</small></span></button><button data-flow="place" aria-pressed="false"><b>5</b><span>释放、收回与退出<small>placing / navigating_to_exit</small></span></button><button data-flow="audit" aria-pressed="false"><b>6</b><span>真值核验与完成审计<small>model_states / final audit</small></span></button></div></aside></div>
-<div class="ros-flow-detail" aria-live="polite"><div><span id="flowCode">TASK → PLAN</span><h3 id="flowTitle">任务解析与搬运序列构建</h3></div><p id="flowDescription">控制器根据颜色、数量和目标放置区生成逐件 pick / place 序列，并发布任务与进度。任务解析结果与实际动作完成状态分别核验。</p><a id="flowSource" href="assets/source/yzbot/03-task-controller.txt" target="_blank" rel="noopener">查看源码摘录 ↗</a></div>
+  <section class="field-section field-band" id="control" aria-labelledby="control-title">
+    <div class="wrap">
+      <div class="module-layout">
+        <div class="module-copy">
+          <h2 id="control-title">运动控制与执行反馈</h2>
+          <p>行为树决定是否允许移动，控制器计算怎样移动。底盘和工具各自返回执行结果，任务据此判断能否换向、派发下一点或记录有效作业量。</p>
+          <dl class="field-phases">
+            <div><dt>差速底盘的速度控制</dt><dd>调节型纯追踪（RPP）根据车辆与前视路径的关系给出线速度和角速度。底盘门控结合最新决策、定位和障碍观测，决定放行限速指令或制动。</dd></div>
+            <div><dt>阿克曼底盘的曲率控制</dt><dd>将后轴投影到有向路径，用横向和航向偏差修正曲率，再检验挡位、最大曲率及预测车身碰撞。地头先关刀、停车，取得许可后换向。</dd></div>
+            <div><dt>用反馈确认作业</dt><dd>点喷车连续满足精停条件后开启工具，按流量计读数记账。割草依据刀盘状态和实际扫掠范围累计有效面积，重复扫过的部分只计一次。</dd></div>
+          </dl>
+          <a class="field-text-link" href="https://github.com/caihao1B/ROS2-Navigation/blob/main/src/field_work/src/directed_path_controller.cpp">查看阿克曼有向路径控制器</a>
+        </div>
+        <figure class="field-figure">
+          <a href="assets/field-navigation/mowing-control.svg" aria-label="放大图示：左图为开刀时的有效扫掠，右图为地头关刀、停车和倒车的轨迹。"><img src="assets/field-navigation/mowing-control.svg" width="960" height="540" loading="lazy" alt="左图为开刀时的有效扫掠，右图为地头关刀、停车和倒车的轨迹。"></a>
+          <figcaption>左侧是条带入口的作业反馈，右侧是独立地头试验的换向轨迹。</figcaption>
+        </figure>
+      </div>
+      <details class="field-disclosure"><summary>看点喷怎样从精停走到出液确认</summary>
+        <div class="field-extra"><div><p>位置稳定、车辆停稳后，工具节点才接受点服务。带有任务标识的流量反馈进入 SQLite 账本，重复请求可以查回已有结果。</p><a class="field-text-link" href="https://github.com/caihao1B/ROS2-Navigation/tree/main/examples/spot_spray">复算点序和单点服务</a></div>
+          <figure class="field-figure">
+          <a href="assets/field-navigation/spot-service.svg" aria-label="放大图示：离线点序与独立单点执行场景中的精停、出液及完成反馈。"><img src="assets/field-navigation/spot-service.svg" width="960" height="540" loading="lazy" alt="离线点序与独立单点执行场景中的精停、出液及完成反馈。"></a>
+          <figcaption>左侧点序从场地几何重新求解，右侧为独立单点服务观测。</figcaption>
+        </figure>
+        </div>
+      </details>
+    </div>
+  </section>
 
-    <details class="technical-details"><summary>ROS 2 通信接口与导航配置 <span>按需展开</span></summary><div class="details-body short-prose">
-      <p><strong>导航：</strong>搬运工程通过 NavigateToPose 执行目标，使用 AMCL、NavFn Dijkstra 与 DWB；论文在线覆盖的 FollowPath 与 MPPI / RPP 配置另行说明。</p>
-      <p><strong>抓放：</strong>FollowJointTrajectory 发送预设关节目标，ATTACHLINK / DETACHLINK 请求仿真附着与释放；model_states 为物体位置核验提供真值。</p>
-      <p><strong>任务核验：</strong>该源码会记录 final audit，但 all_truth_ok=false 尚未自动阻断成功状态，需要同时查看审计结果。</p>
-      <a class="text-link" href="assets/source/yzbot/04-navigation-configuration.txt" target="_blank" rel="noopener">导航配置摘录 ↗</a>
-    </div></details>
-</div></details>
-</section>
-</div>
-<section class="section compact-section"><div class="wrap">
-  <div class="project-next"><span>相关研究：覆盖路径规划、多机调度与移动操作。</span><a class="text-link" href="index.html#projects">返回项目总览 →</a></div>
-</div></section>
+  <section class="field-section field-system" id="system" aria-labelledby="system-title">
+    <div class="wrap module-layout">
+      <div class="module-copy">
+        <h2 id="system-title">系统架构</h2>
+        <p>整套系统通过 ROS 2 话题传递观测和状态，通过可取消的动作接口执行导航与作业。Gazebo 提供传感器和执行器。运行中的节点依靠带时间戳的观测判断，仿真真值单独用于事后核对。</p>
+        <p>C++ 实现行为树监督、Nav2 控制插件和工具执行器；Python 串联传感器处理、规划、任务派发与反馈账本。通过这些接口，可以逐次核对系统看见了什么、允许执行什么，以及车辆实际做了什么。</p>
+        <div class="field-actions"><a class="button" href="https://github.com/caihao1B/ROS2-Navigation/blob/main/docs/run.md">构建与运行</a><a class="field-text-link" href="https://github.com/caihao1B/ROS2-Navigation/tree/main/src">浏览 ROS 2 源码包</a></div>
+      </div>
+      <dl class="field-interfaces" aria-label="系统接口与职责">
+        <div><dt><span>观测 → 决策</span><code>/mission/context</code></dt><dd>定位健康、障碍跟踪、路径可通行性和停车回执，构成行为树当前可用的证据。</dd></div>
+        <div><dt><span>决策 → 执行</span><code>/mission/decision</code></dt><dd>分别报告树选中的动作、实际下发指令和原因。例如先发取消导航指令，等停车条件满足后再进入等待。</dd></div>
+        <div><dt><span>运动 → 反馈</span><code>/motion/gate</code></dt><dd>公布底盘速度门控状态。车轮编码器独立回报实际运动，供监督器确认是否停稳。</dd></div>
+        <div><dt><span>工具 → 作业账本</span><code>/work/tool_task</code></dt><dd>动作接口接收点服务、开工与停工请求。工具反馈进入 SQLite，已确认工作量通过 <code>/work/ledger/state</code> 发布。</dd></div>
+      </dl>
+    </div>
+  </section>
 </main>
 <footer class="footer"><div class="wrap footer-inner"><span>© 2026 董泽豪 · Zehao Dong</span><span>机器人规划 / 协同决策 / 系统集成</span><a href="mailto:545211771@qq.com">545211771@qq.com</a></div></footer>
-</body></html>
+</body>
+</html>

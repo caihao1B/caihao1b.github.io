@@ -13,23 +13,59 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ('index.html', 'projects.html', 'ccpp.html', 'farm-carrier.html', 'ros2.html')
+MODULES = ('planning', 'perception', 'decision', 'control', 'system')
 
 class Page(HTMLParser):
     def __init__(self, content: str):
         super().__init__(convert_charrefs=True)
         self.ids: list[str] = []
         self.references: list[str] = []
+        self.links: list[str] = []
+        self.images: dict[str, str] = {}
+        self.linked_images: dict[str, str] = {}
+        self.anchor_href = ''
+        self.video_count = 0
         self.scripts: list[str] = []
         self.tables = 0
+        self.section_stack: list[str] = []
+        self.headings: list[tuple[str, str]] = []
+        self.heading_text: list[str] | None = None
+        self.section_for_id: dict[str, tuple[str, ...]] = {}
+        self.module_images: dict[str, list[str]] = {}
         self.feed(content)
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         data = dict(attrs)
-        if data.get('id'): self.ids.append(data['id'])
+        if tag == 'section':
+            self.section_stack.append(data.get('id') or '')
+        if data.get('id'):
+            self.ids.append(data['id'])
+            self.section_for_id[data['id']] = tuple(self.section_stack)
+        if tag == 'h2':
+            self.heading_text = []
         if tag == 'table': self.tables += 1
+        if tag == 'a':
+            self.anchor_href = data.get('href') or ''
+            self.links.append(self.anchor_href)
+        if tag == 'img' and data.get('src'):
+            self.images[data['src']] = (data.get('alt') or '').strip()
+            for section in self.section_stack:
+                self.module_images.setdefault(section, []).append(data['src'])
+            if self.anchor_href: self.linked_images[data['src']] = self.anchor_href
+        if tag == 'video': self.video_count += 1
         for attr in ('href', 'src', 'poster'):
             if data.get(attr): self.references.append(data[attr])
         if tag == 'script' and data.get('src'): self.scripts.append(data['src'])
-    def handle_startendtag(self, tag, attrs): self.handle_starttag(tag, attrs)
+    def handle_endtag(self, tag: str):
+        if tag == 'a': self.anchor_href = ''
+        if tag == 'section' and self.section_stack:
+            self.section_stack.pop()
+        if tag == 'h2' and self.heading_text is not None:
+            module = next((key for key in reversed(self.section_stack) if key in MODULES), '')
+            self.headings.append((module, ''.join(self.heading_text).strip()))
+            self.heading_text = None
+    def handle_data(self, data: str):
+        if self.heading_text is not None:
+            self.heading_text.append(data)
 
 def validate() -> dict:
     checks = []
@@ -59,7 +95,7 @@ def validate() -> dict:
                 failures.append(ref + ' missing anchor')
         record(filename + ': local references', not failures, failures)
         if filename in PUBLIC: record(filename + ': no tables', doc.tables == 0, {'tableCount': doc.tables})
-    for html, script in [('ccpp.html', 'assets/replay.js'), ('farm-carrier.html', 'assets/farm.js'), ('ros2.html', 'assets/ros2.js')]:
+    for html, script in [('ccpp.html', 'assets/replay.js'), ('farm-carrier.html', 'assets/farm.js')]:
         hooks = set(re.findall(r"\$\(['\"]([^'\"]+)['\"]\)", (ROOT/script).read_text(encoding='utf-8')))
         missing = sorted(hooks - set(page(ROOT/html).ids))
         record(html + ': required JavaScript hooks', not missing, {'missing': missing, 'checked': len(hooks)})
@@ -68,34 +104,56 @@ def validate() -> dict:
     actual = [s for s in farm.scripts if s in expected]
     record('Farm scripts load in dependency order', actual == expected, actual)
     ros = page(ROOT/'ros2.html')
-    expected_ros = ['assets/data/robot-scene.js', 'assets/data/arm-model.js', 'assets/arm-lab.js', 'assets/ros2.js', 'assets/ros2-concise.js']
-    actual_ros = [s for s in ros.scripts if s in expected_ros]
-    record('ROS scripts load in dependency order', actual_ros == expected_ros, actual_ros)
-    required_ros = {'armLab','arm','research','recording','system','modeCode','modeTitle','modeDescription','modeAction','modeLedger','modeSource','flowCode','flowTitle','flowDescription','flowSource','mapFull','mapWork','sceneCanvas','sceneSelect','sceneDetail','robotVideo','chapterNote'}
-    record('ROS interactive mounts and dynamic text targets', required_ros <= set(ros.ids), sorted(required_ros - set(ros.ids)))
-    ros_content = (ROOT/'ros2.html').read_text(encoding='utf-8')
-    record('ROS demonstration coverage', all(len(re.findall(pattern, ros_content)) == count for pattern, count in [(r'data-ros-tab=',2),(r'data-mode=',7),(r'data-seek=',6),(r'data-flow=',6)]), '2 primary panels; preserved 7 decision modes, 6 video chapters, 6 task phases')
-    record('ROS tabs have matching panels', all(f'aria-controls="{key}"' in ros_content and f'aria-labelledby="tab-{key}"' in ros_content for key in ['arm','coverage']), 'Matching labelled tabs and panels')
-    record('Dino scenario selectors', len(re.findall(r'data-dino-clip=',ros_content))==3, '3 recorded scenario choices')
+    record('ROS navigation: one technical heading per module',
+           sorted(module for module, title in ros.headings if title) == sorted(MODULES)
+           and len(ros.headings) == len(MODULES), ros.headings)
+    missing_links = sorted(module for module in MODULES if '#' + module not in ros.links)
+    record('ROS navigation: module navigation', not missing_links, missing_links)
+    for alias, module in {'coverage': 'planning', 'mapping': 'perception', 'patrol': 'decision'}.items():
+        containers = ros.section_for_id.get(alias, ())
+        record('ROS navigation: legacy #' + alias + ' belongs to #' + module, module in containers, containers)
+    repository = 'https://github.com/caihao1B/ROS2-Navigation'
+    record('ROS navigation: engineering source link',
+           any(link.rstrip('/') == repository for link in ros.links), repository)
+    exhibit = 'assets/field-navigation/'
+    for module, figure in {'planning': 'field-map.svg', 'perception': 'slam-map.png',
+                           'decision': 'obstacle-policy.svg', 'control': 'mowing-control.svg'}.items():
+        illustrations = ros.module_images.get(module, [])
+        record('ROS navigation: illustrated ' + module, exhibit + figure in illustrations
+               and bool(ros.images.get(exhibit + figure)), illustrations)
+    record('ROS navigation: system overview figure', bool(ros.images.get(exhibit + 'navigation-system.svg')),
+           exhibit + 'navigation-system.svg')
+    recordings = [ref for ref in ros.references
+                  if Path(urlsplit(ref).path).suffix.lower() in {'.mp4', '.webm', '.mov', '.m4v', '.ogv'}]
+    legacy_scripts = {'assets/dino-showcase.js', 'assets/arm-lab.js', 'assets/ros2.js', 'assets/ros2-concise.js'}
+    linked_legacy_scripts = sorted(legacy_scripts.intersection(ros.scripts))
+    record('ROS navigation: static presentation',
+           not ros.video_count and not recordings and not linked_legacy_scripts,
+           {'videoElements': ros.video_count, 'recordingReferences': recordings, 'legacyScripts': linked_legacy_scripts})
+    for filename in ('index.html', 'projects.html'):
+        entry = page(ROOT/filename)
+        cover = exhibit + 'navigation-system.svg'
+        expected = 'ros2.html' if filename == 'index.html' else 'ros2.html#system'
+        record(filename + ': navigation architecture cover and destination',
+               bool(entry.images.get(cover)) and entry.linked_images.get(cover) == expected,
+               entry.linked_images.get(cover))
     for filename in PUBLIC:
         record(filename + ': ROS project reachable', 'ros2.html' in (ROOT/filename).read_text(encoding='utf-8'), filename)
     for filename in ['.nojekyll','AGENTS.md','README.md','preview_server.py','START_PREVIEW.cmd',
                      'assets/data/cases.js','assets/data/farm-replays.js','assets/data/farm-decision-model.js',
                      'assets/videos/heading_loop.mp4','assets/videos/forward_uturn.mp4',
                      'assets/downloads/farm-carrier-system-v1.0.zip','docs/EDIT_WITH_CODEX_ZH.md',
-                     'assets/videos/yzbot-gazebo-recording.mp4','assets/data/arm-model.js','assets/data/robot-scene.js',
-                     'assets/arm-lab.js','assets/arm-lab.css','assets/ros2-concise.js','assets/merged.css',
-                     'assets/source/yzbot/SOURCE-NOTES.txt','docs/PROJECT03_SOURCE_INDEX_ZH.md']:
+                     'assets/merged.css']:
         record('Required file: '+filename, (ROOT/filename).is_file(), filename)
     content = (ROOT/'farm-carrier.html').read_text(encoding='utf-8')
     record('Coverage progress uses fraction scale', 'id="coverageMeter" max="1"' in content, 'fraction 0–1; resource meters 0–100')
-    return {'version':'concise-all-v3','generatedAt':datetime.now(timezone.utc).isoformat(),
+    return {'version':'field-navigation','generatedAt':datetime.now(timezone.utc).isoformat(),
             'scope':'Static local links, anchors, IDs, hooks and required assets; not a browser/runtime verification.',
             'checks':checks, 'passed': all(c['passed'] for c in checks)}
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', type=Path, default=ROOT/'reports/merged-static-checks.json')
+    parser.add_argument('--output', type=Path, default=ROOT/'reports/field-navigation-static-checks.json')
     args = parser.parse_args()
     report = validate()
     args.output.parent.mkdir(parents=True, exist_ok=True)

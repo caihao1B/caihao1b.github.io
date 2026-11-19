@@ -1,0 +1,80 @@
+/* Field navigation case study. The shared portfolio owns the site masthead. */
+.field-page {
+  --field-ink: #193b37;
+  --field-accent: #116553;
+  --field-muted: #475d5b;
+  --field-rule: #d5e1da;
+  --field-tint: #f4f7f4;
+  font-size: 1rem;
+}
+.field-page h1, .field-page h2 { color: var(--field-ink); }
+.field-page h2 { margin: 0 0 1rem; font-size: clamp(1.55rem, 3vw, 2.25rem); line-height: 1.32; letter-spacing: -.035em; }
+.field-page p { color: var(--field-muted); line-height: 1.85; }
+.field-page code { font: .92em/1.45 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.field-intro { background: linear-gradient(145deg, #fff 34%, #f0f5ef); border-bottom: 1px solid var(--field-rule); }
+.field-back { display: inline-block; margin-top: 1.5rem; color: var(--field-muted); font-size: .875rem; }
+.field-hero { display: grid; grid-template-columns: minmax(0,.86fr) minmax(0,1.14fr); align-items: center; gap: clamp(1.75rem, 4.6vw, 4.5rem); padding: 1.45rem 0 2rem; }
+.field-hero h1 { margin: 0 0 1.15rem; font-size: clamp(2.45rem,4.4vw,4rem); font-weight: 680; line-height: 1.2; letter-spacing: -.055em; }
+.field-hero h1 span { display: block; }
+.field-hero-copy p { max-width: 29em; margin: 0; font-size: clamp(1rem,1.2vw,1.125rem); }
+.field-actions, .field-source-links { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem 1.25rem; }
+.field-actions { margin-top: 1.4rem; }
+.field-page .field-actions .button { background: var(--field-accent); border-color: var(--field-accent); font-size: .94rem; color: #fff; }
+.field-text-link { color: var(--field-accent); font-weight: 620; text-decoration: underline; text-underline-offset: .22em; text-decoration-color: #a6c0b2; font-size: .96rem; }
+.field-page a:focus-visible, .field-page summary:focus-visible { outline: 3px solid #367999; outline-offset: 3px; }
+.field-hero-map, .field-figure { margin: 0; min-width: 0; }
+.field-hero-map a, .field-figure a { display: block; border-radius: .7rem; }
+.field-hero-map img, .field-figure img { display: block; width: 100%; height: auto; border-radius: .7rem; }
+.field-hero-map img { background: #123632; }
+.field-figure img { border: 1px solid var(--field-rule); background: #f5f7f3; }
+.field-page figcaption { color: var(--field-muted); font-size: .9rem; line-height: 1.65; margin-top: .65rem; }
+.field-contents { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; border-top: 1px solid var(--field-rule); }
+.field-contents a { display: inline-block; padding: .85rem 0; color: var(--field-ink); font-size: .94rem; font-weight: 650; }
+.field-contents a[href="#decision"] { color: var(--field-accent); text-decoration: underline; text-underline-offset: .34em; }
+.field-page .field-section { scroll-margin-top: 0; padding-block: clamp(2.6rem,5.2vw,4.6rem); }
+.module-layout, .field-extra { display: grid; align-items: center; grid-template-columns: minmax(0,.90fr) minmax(0,1.10fr); gap: clamp(2rem,4.9vw,4.5rem); }
+.module-copy { min-width: 0; }
+.module-copy > p { margin-bottom: 1rem; }
+.field-phases { margin: 1.1rem 0 1.2rem; }
+.field-phases > div { padding: .58rem 0; border-top: 1px solid var(--field-rule); }
+.field-phases dt { color: var(--field-accent); font-weight: 660; }
+.field-phases dd, .field-interfaces dd { color: var(--field-muted); margin: .15rem 0 0; line-height: 1.75; }
+.field-band { background: var(--field-tint); }
+.field-decision { background: #fff; }
+.field-decision h2 { border-left: .27rem solid #37846a; padding-left: .65rem; }
+.field-disclosure { margin: 1.65rem 0 0; border-top: 1px solid #c7d7ce; }
+.field-disclosure summary { cursor: pointer; padding: .8rem 0 .2rem; color: var(--field-accent); font-weight: 650; list-style-position: inside; }
+.field-disclosure summary::marker { color: var(--field-accent); }
+.field-extra { align-items: start; padding-top: 1rem; }
+.field-extra p { margin: 0 0 .9rem; }
+.field-system { border-top: 1px solid var(--field-rule); }
+.field-system .module-layout { align-items: start; }
+.field-interfaces { margin: 0; padding: .3rem 1.25rem; border: 1px solid var(--field-rule); border-radius: .7rem; background: #f5f8f4; }
+.field-interfaces > div { padding: .8rem 0; }
+.field-interfaces > div + div { border-top: 1px solid var(--field-rule); }
+.field-interfaces dt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .85rem; align-items: baseline; color: var(--field-ink); font-weight: 650; }
+.field-interfaces dt code { font-size: .9rem; color: #355d50; }
+.field-interfaces dd { font-size: .94rem; }
+@media (max-width: 820px) {
+  .field-hero { gap: 1.4rem; }
+  .module-layout, .field-extra { grid-template-columns: 1fr; gap: 1.35rem; }
+  .field-decision .field-figure, .field-extra .field-figure { max-width: 39rem; }
+  .field-contents { justify-content: flex-start; column-gap: 1.3rem; }
+}
+@media (max-width: 640px) {
+  .field-back { margin-top: 1rem; }
+  .field-hero { grid-template-columns: 1fr; padding: 1rem 0 1.2rem; gap: 1.4rem; }
+  .field-hero h1 { font-size: clamp(2.15rem,8.4vw,2.9rem); margin-bottom: .75rem; }
+  .field-hero .field-actions { margin-top: .95rem; }
+  .field-contents { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .75rem; padding: .45rem 0; }
+  .field-contents a { padding: .32rem 0; font-size: .875rem; }
+  .field-page .field-section { padding-block: 2.4rem; }
+  .field-disclosure { margin-top: 1.2rem; }
+  .field-page figcaption { font-size: .875rem; }
+  .field-interfaces { padding-inline: .85rem; }
+}
+@media print {
+  .field-back, .field-contents, .field-actions { display: none; }
+  .field-page .field-section { padding-block: 1rem; }
+  .field-page figure, .field-interfaces > div { break-inside: avoid; }
+}

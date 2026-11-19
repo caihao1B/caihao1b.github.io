@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="644" viewBox="0 0 780 644" role="img" aria-labelledby="title desc" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif">
+  <title id="title">动态障碍出现时，行为树怎样选择动作？</title>
+  <desc id="desc">六行分别表示不同条件，每轮从高优先级安全条件开始判断。碰撞风险触发紧急停车。同向目标且车距安全时限速跟随。短暂阻塞时停车等待，确认清障后沿原路线继续。持续阻塞时限次搜索通向原路线前方的候选。只有下一段整车占地已被观测确认为可通行时才执行，绕行到接回点后继续原路线。停等或搜索预算耗尽且仍无安全解时保持停车并请求人工。</desc>
+  <defs>
+    <g id="robot">
+      <rect x="-13" y="-8" width="26" height="16" rx="4" fill="#087766" stroke="#fff" stroke-width="1.5"/>
+      <path d="m-2 -3 5 3 -5 3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g id="obstacle">
+      <rect x="-8" y="-8" width="16" height="16" rx="3" fill="#b97823"/>
+    </g>
+    <g id="stopbar"><path d="M-2 -10v20m5-20v20" fill="none" stroke="#92571c" stroke-width="2.5"/></g>
+    <g id="road"><path d="M0 0h140" fill="none" stroke="#aabdb2" stroke-width="2" stroke-dasharray="5 4"/></g>
+    <style>
+      .label{font-size:22px;font-weight:650;fill:#123c39}
+      .note{font-size:16px;fill:#425e55}
+      .act{font-size:23px;font-weight:700;fill:#087766}
+      .caution{fill:#895118}
+      .guide{font-size:15px;fill:#526b62;font-weight:600}
+    </style>
+  </defs>
+  <rect width="780" height="644" rx="20" fill="#f5f7f2"/>
+  <text x="28" y="48" font-size="32" font-weight="700" fill="#123c39">遇到障碍时，车辆如何选择动作？</text>
+  <text x="29" y="79" class="note">行为树持续重评观测，碰撞风险优先。每行表示一种可选响应。</text>
+  <rect x="20" y="101" width="740" height="516" rx="13" fill="#fff" stroke="#cbd9d0"/>
+  <path d="M33 101h714a13 13 0 0 1 13 13v27H20v-27a13 13 0 0 1 13-13Z" fill="#e4ede5"/>
+  <g class="guide"><text x="36" y="127">观测条件</text><text x="321" y="127">俯视示意</text><text x="481" y="127">决策与执行</text></g>
+  <path d="M24 220h732m-732 79h732m-732 79h732m-732 79h732m-732 79h732" stroke="#d9e3dc" fill="none"/>
+  <g transform="translate(0 141)">
+    <text x="36" y="33" class="label">出现即时碰撞风险</text>
+    <text x="36" y="59" class="note">当前运动已不安全</text>
+    <g transform="translate(304 40)"><use href="#road"/><use href="#robot" x="46"/><use href="#stopbar" x="72"/><use href="#obstacle" x="94"/></g>
+    <text x="481" y="33" class="act caution">紧急停车</text>
+    <text x="481" y="59" class="note">撤销当前导航，停止运动和作业</text>
+  </g>
+  <g transform="translate(0 220)">
+    <text x="36" y="33" class="label">前方目标同向移动</text>
+    <text x="36" y="59" class="note">跟踪可信，车距与碰撞余时充足</text>
+    <g transform="translate(304 40)"><use href="#road"/><use href="#robot" x="25"/><use href="#obstacle" x="98"/><path d="M47 0h26m-6-5 6 5-6 5m45-5h19m-6-5 6 5-6 5" fill="none" stroke="#087766" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <text x="481" y="33" class="act">限速跟随</text>
+    <text x="481" y="59" class="note">结合前车速度与间距调节本车速度</text>
+  </g>
+  <g transform="translate(0 299)">
+    <text x="36" y="33" class="label">短时占道或刚刚清障</text>
+    <text x="36" y="59" class="note">持续观察，确认通道稳定清空</text>
+    <g transform="translate(304 40)"><use href="#road"/><use href="#robot" x="24"/><use href="#stopbar" x="46"/><rect x="76" y="-22" width="14" height="14" fill="none" stroke="#b97823" stroke-width="1.8" stroke-dasharray="3 2" rx="3"/><path d="M60 0h66m-6-5 6 5-6 5" fill="none" stroke="#087766" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <text x="481" y="33" class="act">停车等待</text>
+    <text x="481" y="59" class="note">清障确认后沿原路线继续</text>
+  </g>
+  <g transform="translate(0 378)">
+    <text x="36" y="33" class="label">原路线持续被阻</text>
+    <text x="36" y="59" class="note">仍有搜索次数与安全停车时间</text>
+    <g transform="translate(304 40)"><use href="#road"/><use href="#robot" x="21"/><use href="#obstacle" x="74"/><path d="M36 0c14 0 14-21 34-21h6c20 0 19 21 42 21" fill="none" stroke="#758d82" stroke-width="2.5" stroke-dasharray="4 3"/><circle cx="120" cy="0" r="4.5" fill="white" stroke="#758d82" stroke-width="2"/></g>
+    <text x="481" y="33" class="act">限次重规划</text>
+    <text x="481" y="59" class="note">搜索通往前方接回点的候选路线</text>
+  </g>
+  <g transform="translate(0 457)">
+    <text x="36" y="33" class="label">候选路的下一段可通行</text>
+    <text x="36" y="59" class="note">近期观测覆盖该段的整车占地</text>
+    <g transform="translate(304 40)"><use href="#road"/><path d="M13 0c26 0 25-21 56-21h6c23 0 22 21 44 21h16" fill="none" stroke="#087766" stroke-width="3.5" stroke-linecap="round"/><use href="#robot" x="69" y="-21"/><use href="#obstacle" x="75"/><circle cx="121" cy="0" r="4.5" fill="#fff" stroke="#087766" stroke-width="2"/></g>
+    <text x="481" y="33" class="act">分段绕行并接回</text>
+    <text x="481" y="59" class="note">逐段复核，在接回点恢复原任务</text>
+  </g>
+  <g transform="translate(0 536)">
+    <text x="36" y="33" class="label">限额内仍无安全解</text>
+    <text x="36" y="59" class="note">阻塞超时或重试机会用尽</text>
+    <g transform="translate(304 40)"><use href="#road"/><use href="#robot" x="27"/><use href="#stopbar" x="53"/><use href="#obstacle" x="83" y="-13"/><use href="#obstacle" x="83" y="7"/><use href="#obstacle" x="104"/></g>
+    <text x="481" y="33" class="act caution">保持停车并上报</text>
+    <text x="481" y="59" class="note">记录阻塞原因，等待人工处置</text>
+  </g>
+</svg>
