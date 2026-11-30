@@ -1,0 +1,25 @@
+.slam-page .section h2 { margin: 0 0 1rem; color: var(--navy); font-size: clamp(1.45rem, 3vw, 1.9rem); line-height: 1.45; }
+.slam-page [id] { scroll-margin-top: 5.5rem; }
+.slam-intro { max-width: 68ch; color: #455c6c; }
+.slam-media, .slam-science { padding-top: .8rem; }
+.slam-clips { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.5rem; }
+.slam-clips h3 { color: var(--navy); font-size: 1.1rem; margin: .5rem 0; }
+.slam-clips p { margin: 0; color: #455c6c; }
+.slam-clips figure { margin: 0; }
+.slam-media video { display: block; width: 100%; background: #14242c; border-radius: .6rem; }
+.slam-page .slam-science img { border: 1px solid #dbe4e8; border-radius: .6rem; }
+.slam-page figcaption a { color: var(--blue); text-decoration: underline; text-underline-offset: .18em; }
+.sensor-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6rem; margin: 1.8rem 0; }
+.sensor-flow article { border-top: 2px solid #bfd0d6; padding-top: 1.1rem; }
+.sensor-flow svg { width: 2rem; height: 2rem; stroke: #2a7380; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sensor-flow h3, .slam-two h3 { margin: .45rem 0; font-size: 1.05rem; color: var(--navy); }
+.sensor-flow p { font-size: .92rem; margin: .35rem 0; }
+.slam-two { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2.7rem; }
+.slam-two strong, .slam-page figcaption strong { color: var(--navy); font-weight: 650; }
+.slam-details { margin-top: 1.4rem; border-top: 1px solid #d6e1e6; font-size: .93rem; }
+.slam-details summary { padding: .8rem 0; color: var(--navy); font-weight: 600; cursor: pointer; }
+.slam-details p { max-width: 78ch; margin: 0 0 1rem; }
+@media (max-width: 900px) { .sensor-flow { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 780px) { .slam-clips { grid-template-columns: 1fr; } }
+@media (max-width: 650px) { .slam-two { grid-template-columns: 1fr; gap: 1rem; } .sensor-flow { gap: 1rem; } .sensor-flow h3 { font-size: .94rem; } }
+@media (max-width: 365px) { .sensor-flow { grid-template-columns: 1fr; } }

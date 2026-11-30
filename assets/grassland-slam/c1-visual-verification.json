@@ -1,0 +1,33 @@
+{
+  "dataset": "AG-LOAM C1 / UCR Robotics",
+  "data_license": "CC BY-SA 4.0",
+  "source_csv_sha256": "7c5c58c40c26bc920e8435597ad2529ddcaf7ca5174b8f6cf861e1c3efdf2d0e",
+  "scoring": {
+    "fit_pairs": 594,
+    "evaluation_pairs": 1773,
+    "heldout_rmse_m": {
+      "uniform": 0.8964365723559813,
+      "geometry": 0.7993931069610828,
+      "valid": 0.8072914274728573
+    },
+    "equal_budget_rmse_reduction_cm": 9.70434653948985
+  },
+  "video": {
+    "clip_start_s": 106.0,
+    "clip_end_exclusive_s": 130.0,
+    "fps": 10,
+    "rendered_frames": 240,
+    "fully_decoded_frames": 240,
+    "different_raw_scans": 237,
+    "ordinals_first_last": [
+      1051,
+      1287
+    ],
+    "trajectory_context": "laser-only KISS with geometry input vs external RTK antenna; local metric axes"
+  },
+  "assets": {
+    "c1-feature-motion.mp4": "e242a63da4e1bcc0109e27f1982236d1af286bc99edb4e98c7c54d47b00fe666",
+    "c1-feature-motion.jpg": "c1269543dcdf9392c2713dc067e241087c480954d8389aa60292f9921058dff6",
+    "c1-rtk-evaluation.png": "58a3196df2d162956561193166fa19cec07439e5ca729df2ce250e9d372ec407"
+  }
+}

@@ -140,10 +140,21 @@ def main() -> int:
             require(pg.locator('main h1').inner_text() == '草坪激光 SLAM 与多传感器融合', 'Project title')
             pg.locator('a[href="#geometry"]').click()
             require(pg.locator('#geometry img').evaluate('(img) => img.complete && img.naturalWidth > 0'), 'Method comparison figure')
-            require(pg.locator('#revisit').count() == 1 and pg.locator('#estimation').count() == 1, 'Localization methods')
+            require(pg.locator('#estimation img').evaluate('(img) => img.complete && img.naturalWidth > 0'), 'Holdout figure')
+            require(pg.locator('#revisit').count() == 1 and pg.locator('#method svg').count() == 4, 'Localization methods')
+            pg.locator('#geometry summary').click()
+            require(pg.locator('#geometry details').evaluate('(el) => el.open'), 'Scoring details')
+            clips = pg.locator('#sequence video')
+            require(clips.count() == 2, 'Two measured field clips')
+            for clip in clips.all():
+                clip.evaluate('(v) => { v.muted = true; return v.play(); }')
+                pg.wait_for_function('(v) => v.currentTime > 0.05', arg=clip.element_handle(), timeout=8000)
+                clip.evaluate('(v) => { v.pause(); v.currentTime = Math.min(4, v.duration / 2); }')
+                pg.wait_for_function('(v) => !v.seeking && v.readyState >= 2 && v.paused && v.currentTime > 1',
+                                     arg=clip.element_handle(), timeout=8000)
             require(not errors, str(errors))
-            return {'methodFigure': True, 'estimationAndRevisit': True}
-        check('SLAM: methods navigation and comparison figure', localization)
+            return {'methodIcons': 4, 'figures': 2, 'clipsPlayedAndSeeked': 2, 'scoringDetails': True}
+        check('SLAM: method diagrams, measured clips, playback, seeking and evaluation details', localization)
         pg.close();context.close();browser.close()
     report={'version':'concise-v2','generatedAt':datetime.now(timezone.utc).isoformat(),
             'transport':'inline authored HTML/CSS/JS/media, no URL navigation' if args.inline else 'HTTP navigation to '+args.base_url,

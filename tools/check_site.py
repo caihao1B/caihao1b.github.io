@@ -103,8 +103,8 @@ def validate() -> dict:
     for entry in ('geometry', 'estimation', 'revisit', 'transfer'):
         record('SLAM technical section: ' + entry, entry in slam.ids, entry)
     record('Second project card leads to SLAM',
-           page(ROOT/'index.html').linked_images.get('assets/images/lidar-comparison.png') == 'grassland-slam.html',
-           'assets/images/lidar-comparison.png')
+           page(ROOT/'index.html').linked_images.get('assets/grassland-slam/c1-feature-motion.jpg') == 'grassland-slam.html',
+           'assets/grassland-slam/c1-feature-motion.jpg')
     for name in PUBLIC:
         links = page(ROOT/name).links
         record(name + ': current project navigation', 'grassland-slam.html' in links and 'farm-carrier.html' not in links, name)
