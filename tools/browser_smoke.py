@@ -144,8 +144,9 @@ def main() -> int:
             require(pg.locator('#revisit').count() == 1 and pg.locator('#method svg').count() == 4, 'Localization methods')
             pg.locator('#geometry summary').click()
             require(pg.locator('#geometry details').evaluate('(el) => el.open'), 'Scoring details')
-            clips = pg.locator('#sequence video')
-            require(clips.count() == 2, 'Two measured field clips')
+            require(pg.locator('#observations video').count() == 3, 'Three grassland observation channels')
+            require(pg.locator('#sequence video').count() == 2, 'Two trajectory evaluation clips')
+            clips = pg.locator('main video')
             for clip in clips.all():
                 clip.evaluate('(v) => { v.muted = true; return v.play(); }')
                 pg.wait_for_function('(v) => v.currentTime > 0.05', arg=clip.element_handle(), timeout=8000)
@@ -153,9 +154,30 @@ def main() -> int:
                 pg.wait_for_function('(v) => !v.seeking && v.readyState >= 2 && v.paused && v.currentTime > 1',
                                      arg=clip.element_handle(), timeout=8000)
             require(not errors, str(errors))
-            return {'methodIcons': 4, 'figures': 2, 'clipsPlayedAndSeeked': 2, 'scoringDetails': True}
+            return {'methodIcons': 4, 'figures': 2, 'clipsPlayedAndSeeked': clips.count(), 'scoringDetails': True}
         check('SLAM: method diagrams, measured clips, playback, seeking and evaluation details', localization)
-        pg.close();context.close();browser.close()
+        pg.close()
+        for width in (1440,390):
+            def midpoint(width=width):
+                pg, errors = load('grassland-slam.html')
+                try:
+                    pg.set_viewport_size({'width': width, 'height': 844})
+                    clips = pg.locator('#observations video')
+                    results = []
+                    for clip in clips.all():
+                        handle = clip.element_handle()
+                        pg.wait_for_function('(v) => Number.isFinite(v.duration) && v.duration > 0', arg=handle)
+                        clip.evaluate('(v) => { v.muted = true; v.currentTime = v.duration / 2; }')
+                        pg.wait_for_function('(v) => !v.seeking && Math.abs(v.currentTime - v.duration / 2) < 0.1 && v.readyState >= 2', arg=handle)
+                        clip.evaluate('(v) => v.play()')
+                        pg.wait_for_function('(v) => v.currentTime > v.duration / 2 + 0.2', arg=handle)
+                        results.append(clip.evaluate('(v) => { v.pause(); return {seconds: v.currentTime, width: v.videoWidth}; }'))
+                    require(len(results) == 3 and not errors, str(errors or results))
+                    return results
+                finally:
+                    pg.close()
+            check(f'SLAM: {width}px three observation players seek directly to midpoint and play', midpoint)
+        context.close(); browser.close()
     report={'version':'concise-v2','generatedAt':datetime.now(timezone.utc).isoformat(),
             'transport':'inline authored HTML/CSS/JS/media, no URL navigation' if args.inline else 'HTTP navigation to '+args.base_url,
             'browser':'Chromium','limitations':'Not a live GitHub Pages or Windows App deployment test. No new Java simulation runs.',

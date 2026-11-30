@@ -2,6 +2,11 @@
 .slam-page [id] { scroll-margin-top: 5.5rem; }
 .slam-intro { max-width: 68ch; color: #455c6c; }
 .slam-media, .slam-science { padding-top: .8rem; }
+.slam-observations { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.6rem; margin-top: 1rem; }
+.slam-observations figure { margin: 0; padding: 0; min-width: 0; }
+.slam-observations .slam-oblique { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0,2fr) minmax(14rem,1fr); align-items: center; gap: 2rem; }
+.slam-observations figcaption h3 { margin: .4rem 0; color: var(--navy); font-size: 1.1rem; }
+.slam-observations figcaption p { margin: .3rem 0 .45rem; color: #455c6c; font-size: .93rem; }
 .slam-clips { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.5rem; }
 .slam-clips h3 { color: var(--navy); font-size: 1.1rem; margin: .5rem 0; }
 .slam-clips p { margin: 0; color: #455c6c; }
@@ -20,6 +25,6 @@
 .slam-details summary { padding: .8rem 0; color: var(--navy); font-weight: 600; cursor: pointer; }
 .slam-details p { max-width: 78ch; margin: 0 0 1rem; }
 @media (max-width: 900px) { .sensor-flow { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 780px) { .slam-clips { grid-template-columns: 1fr; } }
+@media (max-width: 780px) { .slam-clips, .slam-observations, .slam-observations .slam-oblique { grid-template-columns: 1fr; } .slam-observations .slam-oblique { gap: 0; } }
 @media (max-width: 650px) { .slam-two { grid-template-columns: 1fr; gap: 1rem; } .sensor-flow { gap: 1rem; } .sensor-flow h3 { font-size: .94rem; } }
 @media (max-width: 365px) { .sensor-flow { grid-template-columns: 1fr; } }
