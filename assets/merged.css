@@ -67,3 +67,8 @@
   .ros-concise .ros-map-toolbar select{max-width:160px}
   .source-links{display:grid;gap:10px}
 }
+
+.slam-page figure { margin: 0; min-width: 0; }
+.slam-page figure img { display: block; width: 100%; height: auto; }
+.slam-page figcaption { font-size: .82rem; color: #536c7b; margin-top: .7rem; }
+.slam-page .short-prose p { max-width: 72ch; }

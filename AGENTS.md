@@ -8,7 +8,7 @@ Use plain HTML/CSS/JavaScript; there is no npm build step or application backend
 
 - Keep each project's lead to approximately 60–100 Chinese characters.
 - Do not add benchmark tables, CSV tables, large KPI walls or repeated test statistics to public project pages.
-- Keep the coverage animation, two turn videos, farm map replay, all scenario data, the complete expandable decision tree and both state machines.
+- Keep the coverage animation and two turn videos. Historical farm replay assets stay archived independently of the published project navigation.
 - Show only the main decision branches by default. Technical details and operational logs belong in closed details sections.
 - Keep the existing relative file paths compatible with GitHub Pages project sites.
 - Do not replace the recorded routes with invented, simplified or visually smoother motion.
@@ -27,7 +27,7 @@ Use plain HTML/CSS/JavaScript; there is no npm build step or application backend
 ## Files
 - `index.html`: introduction, project cards, education and contact.
 - `ccpp.html`: coverage replay and videos; `assets/replay.js` drives the original recorded trajectory.
-- `farm-carrier.html`: map, selected Agent, decision tree / FSM tabs.
+- `grassland-slam.html`: LiDAR odometry, sensor fusion, verified revisit, and cross-site point-selection comparisons. `farm-carrier.html` is a compatibility redirect.
 - `projects.html`: short overview linking all three projects.
 - `ros2.html` presents five engineering modules covering navigation and path planning, vision and fused localization, behavior decisions and dynamic obstacle avoidance, motion control and execution feedback, and system architecture. Patrol, point spraying and mowing illustrate these modules. Preserve links to `ros2.html#system` and the legacy `ros2.html#coverage` anchor.
 - Navigation figures in `assets/field-navigation/` include system schematics and material from [ROS2-Navigation](https://github.com/caihao1B/ROS2-Navigation). Preserve the distinction between estimated motion, task commands and tool feedback. The full mapping result and the reproducible local scan example have different scopes.

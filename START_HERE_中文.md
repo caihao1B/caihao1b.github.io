@@ -1,6 +1,6 @@
 # 董泽豪 · 三项目精简版作品集
 
-由 Zehao_Portfolio_Concise.zip 的前两个项目与本地 ROS 2 项目合并。纯 HTML / CSS / JavaScript，无构建和依赖安装步骤。
+作品集收录覆盖路径规划、草坪激光 SLAM 与多传感器融合、ROS 2 农田自主导航三个项目。站点使用 HTML、CSS 与 JavaScript。
 
 ## 文案规范与最新修订
 
@@ -17,11 +17,11 @@ Windows 双击 START_PREVIEW.cmd。它会检查可用的 Python 3（先 py，后
 
 - index.html：简短介绍、三个项目入口、教育与联系方式。
 - ccpp.html：覆盖路线、全部案例、三层视图与两段转弯视频。
-- farm-carrier.html：五类场景、真实记录回放、完整调度树及母车 / 机器人状态机。
+- [草坪激光 SLAM 与多传感器融合](grassland-slam.html) 展示扫描配准、平面状态估计、真实重访位姿图和外部农田选点对照，代码与媒体可通过授权项目仓库访问。
 - `ros2.html` 展示 ROS 2 农田多任务自主导航。首页第三张卡打开技术详情，项目总览中的架构图链接到 `ros2.html#system`。旧地址 `ros2.html#coverage` 继续可用。
 - projects.html：三个项目之间的关系。
 
-前两个项目的回放代码与数据沿用精简包。第三项详情页通过停车、限速跟随、恢复导航和工具回执等场景解释模块间的数据与控制关系。需要查阅控制代码或复算同场记录时，可从详情页打开[工程仓库](https://github.com/caihao1B/ROS2-Navigation)。
+第一项保留原始覆盖路径回放。第二项使用实测评价汇总绘制点云选点对照图。第三项详情页通过停车、限速跟随、恢复导航和工具回执等场景解释模块间的数据与控制关系。需要查阅控制代码或复算同场记录时，可从详情页打开[工程仓库](https://github.com/caihao1B/ROS2-Navigation)。
 
 ## 修改位置
 

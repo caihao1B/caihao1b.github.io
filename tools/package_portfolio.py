@@ -26,12 +26,12 @@ def main():
     files = sorted(p for p in ROOT.rglob('*') if included(p))
     manifest = {
         'name': 'Zehao Portfolio · Three concise projects',
-        'version': '3.2.1-ccpp-source',
+        'version': '3.3.0-grassland-slam',
         'created_utc': datetime.now(timezone.utc).isoformat(),
         'entry': 'index.html',
-        'project_entries': ['ccpp.html', 'farm-carrier.html', 'ros2.html'],
+        'project_entries': ['ccpp.html', 'grassland-slam.html', 'ros2.html'],
         'run': 'Open index.html directly or run START_PREVIEW.cmd / python preview_server.py',
-        'scope': 'Recorded coverage and farm replay; ROS 2 research explanation, kinematic arm reconstruction, source scene and uncut simulation recording.',
+        'scope': 'Coverage planning, grassland LiDAR SLAM and sensor fusion, and ROS 2 field navigation.',
         'files': [{'path': p.relative_to(ROOT).as_posix(), 'bytes': p.stat().st_size, 'sha256': digest(p)} for p in files],
     }
     manifest_path = ROOT / 'portfolio_manifest.json'

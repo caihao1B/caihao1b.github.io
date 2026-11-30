@@ -12,7 +12,7 @@ import sys
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLIC = ('index.html', 'projects.html', 'ccpp.html', 'farm-carrier.html', 'ros2.html')
+PUBLIC = ('index.html', 'projects.html', 'ccpp.html', 'grassland-slam.html', 'ros2.html')
 MODULES = ('planning', 'perception', 'decision', 'control', 'system')
 
 class Page(HTMLParser):
@@ -75,7 +75,7 @@ def validate() -> dict:
         return pages[path]
     def record(name, ok, details):
         checks.append(dict(name=name, passed=bool(ok), details=details))
-    for filename in (*PUBLIC, 'START_HERE.html'):
+    for filename in (*PUBLIC, 'START_HERE.html', 'farm-carrier.html'):
         path = ROOT / filename
         if not path.is_file():
             record(filename + ': exists', False, 'Missing file'); continue
@@ -95,14 +95,21 @@ def validate() -> dict:
                 failures.append(ref + ' missing anchor')
         record(filename + ': local references', not failures, failures)
         if filename in PUBLIC: record(filename + ': no tables', doc.tables == 0, {'tableCount': doc.tables})
-    for html, script in [('ccpp.html', 'assets/replay.js'), ('farm-carrier.html', 'assets/farm.js')]:
+    for html, script in [('ccpp.html', 'assets/replay.js')]:
         hooks = set(re.findall(r"\$\(['\"]([^'\"]+)['\"]\)", (ROOT/script).read_text(encoding='utf-8')))
         missing = sorted(hooks - set(page(ROOT/html).ids))
         record(html + ': required JavaScript hooks', not missing, {'missing': missing, 'checked': len(hooks)})
-    farm = page(ROOT/'farm-carrier.html')
-    expected = ['assets/data/farm-replays.js','assets/data/farm-decision-model.js','assets/farm-graphs.js','assets/farm.js']
-    actual = [s for s in farm.scripts if s in expected]
-    record('Farm scripts load in dependency order', actual == expected, actual)
+    slam = page(ROOT/'grassland-slam.html')
+    for entry in ('geometry', 'estimation', 'revisit', 'transfer'):
+        record('SLAM technical section: ' + entry, entry in slam.ids, entry)
+    record('Second project card leads to SLAM',
+           page(ROOT/'index.html').linked_images.get('assets/images/lidar-comparison.png') == 'grassland-slam.html',
+           'assets/images/lidar-comparison.png')
+    for name in PUBLIC:
+        links = page(ROOT/name).links
+        record(name + ': current project navigation', 'grassland-slam.html' in links and 'farm-carrier.html' not in links, name)
+    record('Previous project address links to current project',
+           'grassland-slam.html' in page(ROOT/'farm-carrier.html').links, 'farm-carrier.html')
     ros = page(ROOT/'ros2.html')
     record('ROS navigation: one technical heading per module',
            sorted(module for module, title in ros.headings if title) == sorted(MODULES)
@@ -145,9 +152,7 @@ def validate() -> dict:
                      'assets/downloads/farm-carrier-system-v1.0.zip','docs/EDIT_WITH_CODEX_ZH.md',
                      'assets/merged.css']:
         record('Required file: '+filename, (ROOT/filename).is_file(), filename)
-    content = (ROOT/'farm-carrier.html').read_text(encoding='utf-8')
-    record('Coverage progress uses fraction scale', 'id="coverageMeter" max="1"' in content, 'fraction 0–1; resource meters 0–100')
-    return {'version':'field-navigation','generatedAt':datetime.now(timezone.utc).isoformat(),
+    return {'version':'grassland-slam','generatedAt':datetime.now(timezone.utc).isoformat(),
             'scope':'Static local links, anchors, IDs, hooks and required assets; not a browser/runtime verification.',
             'checks':checks, 'passed': all(c['passed'] for c in checks)}
 

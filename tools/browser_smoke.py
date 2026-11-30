@@ -79,7 +79,7 @@ def main() -> int:
             page.wait_for_timeout(150)
             return page, errors
         for width, height in [(1440,1000),(390,844)]:
-            for filename in ['index.html','projects.html','ccpp.html','farm-carrier.html']:
+            for filename in ['index.html','projects.html','ccpp.html','grassland-slam.html']:
                 def layout(filename=filename,width=width,height=height):
                     context.set_default_timeout(5000)
                     pg, errors = load(filename); pg.set_viewport_size({'width':width,'height':height}); pg.wait_for_timeout(180)
@@ -135,79 +135,15 @@ def main() -> int:
         check('CCPP: both preserved videos load metadata', videos)
         check('CCPP: no JavaScript exceptions during interactions', lambda: require(not errors,str(errors)))
         pg.close()
-        pg, errors = load('farm-carrier.html')
-        def scenarios():
-            ids = pg.locator('#farmScenario option').evaluate_all('(els)=>els.map(x=>x.value)'); counts={}
-            for sid in ids:
-                pg.select_option('#farmScenario',sid)
-                require(pg.locator('#farmMap').get_attribute('data-scenario')==sid,sid)
-                counts[sid]=pg.evaluate('(id)=>FarmReplay.getFrameCount(id)', sid)
-                seek(pg,'#farmTimeline',pg.locator('#farmTimeline').get_attribute('max'))
-                require('3 / 3' in pg.locator('#carrierOnboard').inner_text(),'Incomplete end: '+sid)
-                require(pg.locator('#coverageMeter').evaluate('(x)=>x.value')==1,'Fraction progress mismatch')
-            pg.select_option('#farmScenario','normal')
-            return {'scenarioFrames':counts,'total':sum(counts.values())}
-        check('Farm: five original scenarios reach all-aboard completion', scenarios)
-        def playback():
-            pg.locator('#replayReset').click(); pg.locator('#replayPlay').click();pg.wait_for_timeout(300)
-            require(float(pg.locator('#farmTimeline').input_value())>0,'Playback frozen')
-            pg.locator('#replayPlay').click(); require(pg.locator('#replayPlay').inner_text()=='播放','Pause failed')
-            pg.locator('#farmChapters button').nth(3).click()
-            for rid in ['robot_2','robot_3','robot_1']:
-                pg.locator(f'[data-robot="{rid}"]').click()
-                require(pg.locator(f'[data-robot="{rid}"]').get_attribute('aria-pressed')=='true','Selection failed')
-                require(rid[-1] in pg.locator('#agentName').inner_text(),'Agent name failed')
-            for sel in ['#showTrails','#showLabels','#showStrips']:
-                pg.locator(sel).uncheck();pg.locator(sel).check()
-            for sel in ['#zoomIn','#zoomOut','#zoomFit']: pg.locator(sel).click()
-            return {'playPauseChaptersAgentsMap':True}
-        check('Farm: playback, chapter jumps, agents and map controls', playback)
-        def tree():
-            require(pg.locator('#farmTree .fg-node').count()==27,'Missing mission nodes')
-            initial=pg.locator('#farmTree .fg-node:visible').count();require(initial<27,'Tree not compact initially')
-            pg.locator('#expandTree').click();require(pg.locator('#farmTree .fg-node:visible').count()==27,'Expand failed')
-            pg.locator('#farmTree .fg-node').last.click();require(len(pg.locator('#farmInspector').inner_text())>30,'Inspector empty')
-            pg.locator('[data-tree-mode="agent"]').click()
-            require(pg.locator('#farmTree .fg-node').count()==35,'Missing Agent nodes')
-            pg.locator('#expandTree').click();require(pg.locator('#farmTree .fg-node:visible').count()==35,'Agent expansion failed')
-            pg.locator('#collapseTree').click();require(pg.locator('#farmTree .fg-node:visible').count()<35,'Collapse failed')
-            pg.locator('[data-tree-mode="mission"]').click()
-            return {'missionNodes':27,'agentNodes':35,'missionInitiallyVisible':initial}
-        check('Farm: full trees retained, compact defaults and inspectors', tree)
-        def fsm():
-            pg.locator('#tab-fsm').click();require(pg.locator('#state-machine').is_visible(),'FSM tab failed')
-            require(not pg.locator('#logic-tree').is_visible(),'Tree panel not hidden')
-            require(pg.locator('#farmFsm .fg-state').count()==13,'Robot states missing')
-            pg.locator('#farmFsm [data-state="WORKING"]').click()
-            pg.locator('[data-fsm-mode="carrier"]').click();require(pg.locator('#farmFsm .fg-state').count()==6,'Carrier states missing')
-            pg.locator('#farmFsm .fg-edge-index summary').click()
-            require(pg.locator('#farmFsm .transition-rules li').count()>0,'Transition descriptions missing')
-            require(pg.locator('table').count()==0,'FSM created table')
-            pg.locator('#tab-fsm').focus();pg.keyboard.press('ArrowLeft')
-            require(pg.locator('#tab-tree').get_attribute('aria-selected')=='true','Keyboard tabs failed')
-            return {'robotStates':13,'carrierStates':6,'keyboardTabs':True}
-        check('Farm: tabbed state machines and readable transition rules', fsm)
-        def locks():
-            result={}
-            for sid in ['blocked_return','robot_fault']:
-                pg.select_option('#farmScenario',sid)
-                frozen=pg.evaluate('(id)=>FarmReplay.getFrames(id).find(f=>f.status==="WAITING_RECOVERY" || f.missionState==="WAITING_RECOVERY")', sid)
-                # Obtain the actual schema if status is carried as mission.status in future versions.
-                if not frozen:
-                    frozen=pg.evaluate('(id)=>FarmReplay.getFrames(id).find(f=>JSON.stringify(f).includes("WAITING_RECOVERY"))',sid)
-                require(frozen is not None,'Missing recovery record '+sid)
-                seek(pg,'#farmTimeline',frozen['replayTime'])
-                require(pg.locator('#recoveryNote').is_visible(),'Recovery boundary not visible')
-                result[sid]={'frame':frozen['index'],'replayTime':frozen['replayTime']}
-            pg.select_option('#farmScenario','normal')
-            seek(pg,'#farmTimeline',pg.locator('#farmTimeline').get_attribute('max'))
-            pg.locator('.operational-details summary').click()
-            require(pg.locator('#farmEvents button').count()>0,'Events missing')
-            pg.locator('#farmEvents button').first.click()
-            pg.locator('#filterAgentEvents').check()
-            return result
-        check('Farm: explicit recovery records and event navigation', locks)
-        check('Farm: no JavaScript exceptions during interactions', lambda: require(not errors,str(errors)))
+        pg, errors = load('grassland-slam.html')
+        def localization():
+            require(pg.locator('main h1').inner_text() == '草坪激光 SLAM 与多传感器融合', 'Project title')
+            pg.locator('a[href="#geometry"]').click()
+            require(pg.locator('#geometry img').evaluate('(img) => img.complete && img.naturalWidth > 0'), 'Method comparison figure')
+            require(pg.locator('#revisit').count() == 1 and pg.locator('#estimation').count() == 1, 'Localization methods')
+            require(not errors, str(errors))
+            return {'methodFigure': True, 'estimationAndRevisit': True}
+        check('SLAM: methods navigation and comparison figure', localization)
         pg.close();context.close();browser.close()
     report={'version':'concise-v2','generatedAt':datetime.now(timezone.utc).isoformat(),
             'transport':'inline authored HTML/CSS/JS/media, no URL navigation' if args.inline else 'HTTP navigation to '+args.base_url,

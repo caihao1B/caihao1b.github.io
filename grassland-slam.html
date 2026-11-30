@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="董泽豪的草坪场景离线三维激光定位与建图项目。方法包括可追溯几何选点、扫描配准、激光与 GNSS / IMU 融合及真实重访位姿图优化。">
+  <title>草坪激光 SLAM 与多传感器融合 | 董泽豪</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/portfolio.css">
+  <link rel="stylesheet" href="assets/merged.css">
+  <script defer src="assets/site.js"></script>
+  <script defer src="assets/portfolio.js"></script>
+</head>
+<body class="concise-page slam-page">
+<a class="skip-link" href="#main">跳到正文</a>
+<nav class="navbar" aria-label="主导航"><div class="wrap nav-inner">
+  <a class="brand" href="index.html">Zehao Dong <span>· 董泽豪</span></a>
+  <button class="menu-btn" aria-label="展开导航" aria-controls="mainNav" aria-expanded="false">☰</button>
+  <div class="nav-links" id="mainNav"><a href="index.html#projects">项目介绍</a><a href="ccpp.html">覆盖规划</a><a href="grassland-slam.html" aria-current="page">激光 SLAM</a><a href="ros2.html">ROS 2 导航</a><a href="index.html#contact">联系方式</a></div>
+</div></nav>
+
+<main id="main">
+<header class="project-hero wrap">
+  <a class="back-link" href="index.html#projects">← 项目介绍</a>
+  <div class="eyebrow">02 / LOCALIZATION &amp; MAPPING</div>
+  <h1>草坪激光 SLAM 与多传感器融合</h1>
+  <p class="project-lead">面向草坪地面占比高、几何约束随视角变化的作业场景，基于两份实车记录实现扫描配准、局部建图与多传感器轨迹估计，并通过真实重访和跨雷达选点实验评估定位结果。</p>
+  <div class="actions"><a class="button" href="#geometry">查看技术方法 ↘</a><a class="text-link" href="https://github.com/caihao1B/3D_Lidar" rel="noopener noreferrer" target="_blank">项目仓库（授权访问） ↗</a></div>
+</header>
+<section class="section soft-section" id="geometry"><div class="wrap project-bridge">
+  <div class="short-prose"><h2>几何选点与激光里程计</h2><p>从 ROS 2 数据库解码 128 线有组织点云，保留回波编号、线束和测量时刻。利用邻域协方差的特征值与特征向量提取线状、面状候选，再以距离和方位配额控制样本覆盖。</p><p>以 KISS-ICP 的点到点配准估计扫描相对于局部地图的位姿。固定每帧 2,000 个输入回波，在 KISS-ICP 与 GenZ-ICP 上比较空间采样与几何采样。另以 CT-ICP 研究扫描内运动模型对姿态估计的影响。</p></div>
+  <figure><img src="assets/images/lidar-comparison.png" alt="AG-LOAM C1 与 FieldSAFE 上，全量、空间、几何三组后段水平位置差分别为 0.807、0.896、0.799 米和 0.262、2.736、1.650 米" width="900" height="495"><figcaption>公开农田数据的独立场景对照。几何与空间组在各帧使用相同点数，柱长表示对齐后评估段与天线参考的水平位置差。</figcaption></figure>
+</div></section>
+<section class="section" id="estimation"><div class="wrap short-prose"><h2>状态估计与观测融合</h2>
+  <p>在统一局部坐标系内建立五状态平面 EKF，估计东、北位置、航向、有符号速度及转率，以支持前进和倒车。离线批量优化使用相邻激光相对运动、陀螺转角与 GNSS 天线位置构建约束。</p>
+  <p>两份原始记录共含 2,015 帧激光扫描与 28,705 条 IMU 消息。各预留三个连续 GNSS 区间进行比较，离线平滑与留出天线观测的水平位置差 RMSE 分别为 0.084 米和 1.098 米。该指标反映同一接收机的观测一致性。</p>
+</div></section>
+<section class="section soft-section" id="revisit"><div class="wrap short-prose"><h2>真实重访与位姿图优化</h2>
+  <p>利用极坐标高度描述子检索非相邻扫描，再利用局部三维几何核对重访。已识别的一对重访位于第 171 帧与第 510 帧。以 73 个 SE(3) 关键帧构造位姿图，固定首节点，将一条重访约束与 72 条里程计约束联合优化。</p>
+  <p>使用六帧数据估计重访约束，另取八帧检查点云重合度。候选检索排名、局部几何误差与 GNSS 留出差分别用于评估地点识别、地图一致性和轨迹一致性。</p>
+</div></section>
+<section class="section" id="transfer"><div class="wrap short-prose"><h2>跨传感器几何验证</h2>
+  <p>将几何筛选方法迁移到 16 线 AG-LOAM C1 与 32 线 FieldSAFE。两段记录中，相同输入预算下的几何选点均取得较小的水平位置差。FieldSAFE 的全量回波组表现最佳，表明候选点生成阶段的空间信息损失会影响后续配准。</p>
+  <p><a class="text-link" href="https://github.com/caihao1B/3D_Lidar" rel="noopener noreferrer" target="_blank">实验代码与点云回放（授权访问） ↗</a></p>
+</div></section>
+</main>
+<footer class="footer"><div class="wrap footer-inner"><span>© 2026 董泽豪 · Zehao Dong</span><span>机器人规划 / SLAM 定位 / 系统集成</span><a href="index.html#projects">返回作品集 →</a></div></footer>
+</body></html>

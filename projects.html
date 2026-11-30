@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="全覆盖规划、农田协同调度与 ROS 2 农田自主导航的设计与实现。">
+  <meta name="description" content="全覆盖规划、草坪激光 SLAM 与 ROS 2 农田自主导航的设计与实现。">
   <title>任务规划与执行架构 | 董泽豪</title>
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/portfolio.css">
@@ -16,11 +16,11 @@
 <nav class="navbar" aria-label="主导航"><div class="wrap nav-inner">
   <a class="brand" href="index.html">Zehao Dong <span>· 董泽豪</span></a>
   <button class="menu-btn" aria-label="展开导航" aria-controls="mainNav" aria-expanded="false">☰</button>
-  <div class="nav-links" id="mainNav"><a href="index.html#projects">项目介绍</a><a href="ccpp.html">覆盖规划</a><a href="farm-carrier.html">农田调度</a><a href="ros2.html">ROS 2 导航</a><a href="index.html#contact">联系方式</a></div>
+  <div class="nav-links" id="mainNav"><a href="index.html#projects">项目介绍</a><a href="ccpp.html">覆盖规划</a><a href="grassland-slam.html">激光 SLAM</a><a href="ros2.html">ROS 2 导航</a><a href="index.html#contact">联系方式</a></div>
 </div></nav>
 
-<main id="main"><header class="project-hero wrap"><a class="back-link" href="index.html#projects">← 项目介绍</a><div class="eyebrow">SYSTEM VIEW</div><h1>机器人任务规划与执行架构</h1><p class="project-lead">三个项目分别面向离线覆盖路径规划、多机器人任务调度与 ROS 2 农田自主导航。导航项目将环境感知、行为决策和底盘控制集成为一套可在仿真中运行的机器人系统。</p></header>
-<section class="section demo-section"><div class="wrap"><div class="system-cards"><a href="ccpp.html"><span class="eyebrow">01 / PLAN</span><h2>覆盖路径规划</h2><p>任务网格、访问顺序与受约束的参考轨迹。</p><span class="text-link">覆盖路径规划项目 →</span></a><a href="farm-carrier.html" id="transport"><span class="eyebrow">02 / COORDINATE</span><h2>农田协同调度</h2><p>运输、部署、资源补给、断点续作与回收。</p><span class="text-link">协同调度项目 →</span></a></div></div></section>
+<main id="main"><header class="project-hero wrap"><a class="back-link" href="index.html#projects">← 项目介绍</a><div class="eyebrow">SYSTEM VIEW</div><h1>机器人任务规划与执行架构</h1><p class="project-lead">三个项目分别面向离线覆盖路径规划、草坪实测激光定位与建图、ROS 2 农田自主导航。导航项目将环境感知、行为决策和底盘控制集成为一套可在仿真中运行的机器人系统。</p></header>
+<section class="section demo-section"><div class="wrap"><div class="system-cards"><a href="ccpp.html"><span class="eyebrow">01 / PLAN</span><h2>覆盖路径规划</h2><p>任务网格、访问顺序与受约束的参考轨迹。</p><span class="text-link">覆盖路径规划项目 →</span></a><a href="grassland-slam.html" id="localization"><span class="eyebrow">02 / LOCALIZATION</span><h2>草坪激光 SLAM 与多传感器融合</h2><p>点云几何、运动估计、真实重访与位姿图优化。</p><span class="text-link">定位与建图项目 →</span></a></div></div></section>
 <section class="section soft-section" id="ros2">
   <div class="wrap project-bridge">
     <div class="short-prose">
@@ -33,5 +33,5 @@
     <a href="ros2.html#system" aria-label="查看系统架构与 ROS 2 接口"><img src="assets/field-navigation/navigation-system.svg" alt="农田导航系统的感知、规划、行为决策、底盘控制与反馈关系" width="720" height="470" loading="lazy"></a>
   </div>
 </section></main>
-<footer class="footer"><div class="wrap footer-inner"><span>© 2026 董泽豪 · Zehao Dong</span><span>机器人规划 / 协同决策 / 系统集成</span><a href="mailto:545211771@qq.com">545211771@qq.com</a></div></footer>
+<footer class="footer"><div class="wrap footer-inner"><span>© 2026 董泽豪 · Zehao Dong</span><span>机器人规划 / SLAM 定位 / 系统集成</span><a href="mailto:545211771@qq.com">545211771@qq.com</a></div></footer>
 </body></html>
